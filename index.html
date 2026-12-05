@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LINK HUB</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -30,6 +31,7 @@ button{
  border:0;border-radius:9px;font-weight:bold;cursor:pointer;
 }
 button:hover{background:#6542d0}
+#language{background:#20263a;padding:9px 14px}
 .categories{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0}
 .categories button{background:#20263a}
 .categories button.active{background:#7955ee}
@@ -50,83 +52,161 @@ button:hover{background:#6542d0}
 footer{text-align:center;padding:35px;color:#777}
 </style>
 </head>
+
 <body>
 <header>
  <div class="logo">✦ LINK HUB</div>
- <span class="small">COMMUNITY DIRECTORY</span>
+ <div>
+  <span class="small" id="community">COMMUNITY DIRECTORY</span>
+  <button id="language" onclick="toggleLanguage()">EN</button>
+ </div>
 </header>
 
 <main>
- <h1>Find your links.</h1>
- <p class="sub">Descubre páginas y recursos de la comunidad.</p>
+ <h1 id="heading">Encuentra tus enlaces.</h1>
+ <p class="sub" id="subtitle">Descubre páginas y recursos de la comunidad.</p>
 
  <input id="search" placeholder="🔎 Buscar enlaces..." oninput="render()">
 
  <div class="categories">
-  <button class="active" onclick="filter('Todos',this)">Todos</button>
-  <button onclick="filter('GN-Math',this)">GN-Math</button>
-  <button onclick="filter('Duck Math',this)">Duck Math</button>
-  <button onclick="filter('Pizza Edition',this)">Pizza Edition</button>
-  <button onclick="filter('Otros',this)">Otros</button>
+  <button class="active" data-category="Todos" onclick="filter('Todos',this)">Todos</button>
+  <button data-category="GN-Math" onclick="filter('GN-Math',this)">GN-Math</button>
+  <button data-category="Duck Math" onclick="filter('Duck Math',this)">Duck Math</button>
+  <button data-category="Pizza Edition" onclick="filter('Pizza Edition',this)">Pizza Edition</button>
+  <button data-category="Otros" onclick="filter('Otros',this)">Otros</button>
  </div>
 
- <h2>Enlaces disponibles</h2>
+ <h2 id="available">Enlaces disponibles</h2>
  <div id="links" class="grid">
-  <p class="sub">Conectando con la base de datos...</p>
+  <p class="sub" id="loading">Conectando con la base de datos...</p>
  </div>
 
  <section class="panel">
-  <h2>＋ Enviar un enlace</h2>
-  <p class="small">Los envíos serán revisados antes de publicarse.</p>
+  <h2 id="formHeading">＋ Enviar un enlace</h2>
+  <p class="small" id="reviewText">Los envíos serán revisados antes de publicarse.</p>
+
   <form id="form">
    <input id="title" placeholder="Nombre de la página" required maxlength="70">
    <input id="url" type="url" placeholder="https://ejemplo.com" required>
+
    <select id="category" required>
-    <option value="">Selecciona una categoría</option>
-    <option>GN-Math</option>
-    <option>Duck Math</option>
-    <option>Pizza Edition</option>
-    <option>Otros</option>
+    <option value="" id="choose">Selecciona una categoría</option>
+    <option value="GN-Math">GN-Math</option>
+    <option value="Duck Math">Duck Math</option>
+    <option value="Pizza Edition">Pizza Edition</option>
+    <option value="Otros" id="otherOption">Otros</option>
    </select>
+
    <input id="description" placeholder="Descripción (opcional)" maxlength="160">
-   <button type="submit">Enviar para revisión</button>
+   <button type="submit" id="submitButton">Enviar para revisión</button>
   </form>
   <div id="message"></div>
  </section>
 </main>
 
-<footer>LINK HUB · Directorio comunitario</footer>
+<footer id="footer">LINK HUB · Directorio comunitario</footer>
 
 <script>
+// CONSERVA AQUÍ TUS VALORES REALES DE SUPABASE
 const SUPABASE_URL = "https://hwmgqcvpnmoynrponokh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_IQX6TvpXx9f2-XsKGoTDuA_Ew5eh5xr";
+
+const translations = {
+ es: {
+  community:"DIRECTORIO COMUNITARIO",
+  heading:"Encuentra tus enlaces.",
+  subtitle:"Descubre páginas y recursos de la comunidad.",
+  search:"🔎 Buscar enlaces...",
+  all:"Todos",
+  available:"Enlaces disponibles",
+  loading:"Conectando con la base de datos...",
+  empty:"Todavía no hay enlaces publicados.",
+  visit:"Visitar página ↗",
+  formHeading:"＋ Enviar un enlace",
+  review:"Los envíos serán revisados antes de publicarse.",
+  title:"Nombre de la página",
+  url:"https://ejemplo.com",
+  choose:"Selecciona una categoría",
+  other:"Otros",
+  description:"Descripción (opcional)",
+  submit:"Enviar para revisión",
+  footer:"LINK HUB · Directorio comunitario",
+  loadingError:"No se pudieron cargar los enlaces.",
+  config:"Primero configura Supabase.",
+  https:"Utiliza una dirección HTTPS.",
+  invalid:"Introduce una dirección válida.",
+  sendError:"No se pudo enviar. Inténtalo de nuevo.",
+  success:"¡Enlace enviado! Espera la revisión."
+ },
+ en: {
+  community:"COMMUNITY DIRECTORY",
+  heading:"Find your links.",
+  subtitle:"Discover community websites and resources.",
+  search:"🔎 Search links...",
+  all:"All",
+  available:"Available links",
+  loading:"Connecting to the database...",
+  empty:"There are no published links yet.",
+  visit:"Visit website ↗",
+  formHeading:"＋ Submit a link",
+  review:"Submissions will be reviewed before publication.",
+  title:"Website name",
+  url:"https://example.com",
+  choose:"Choose a category",
+  other:"Other",
+  description:"Description (optional)",
+  submit:"Submit for review",
+  footer:"LINK HUB · Community directory",
+  loadingError:"Could not load the links.",
+  config:"Please configure Supabase first.",
+  https:"Please use an HTTPS address.",
+  invalid:"Enter a valid address.",
+  sendError:"Could not submit. Please try again.",
+  success:"Link submitted! Wait for review."
+ }
+};
+
+let language = localStorage.getItem("linkhub-language") ||
+ (navigator.language.toLowerCase().startsWith("es") ? "es" : "en");
 
 let db = null;
 let allLinks = [];
 let selected = "Todos";
 
-if (!SUPABASE_URL.startsWith("PEGA") &&
-    !SUPABASE_KEY.startsWith("PEGA")) {
- db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- loadLinks();
-} else {
- document.getElementById("links").innerHTML =
- "<p class='sub'>Falta configurar la conexión con Supabase.</p>";
+function t(key){
+ return translations[language][key];
 }
 
-async function loadLinks(){
- const {data,error} = await db.from("links")
-  .select("id,title,url,category,description")
-  .eq("status","approved")
-  .order("created_at",{ascending:false});
+function updateLanguage(){
+ document.documentElement.lang = language;
+ document.getElementById("language").textContent =
+  language === "es" ? "EN" : "ES";
 
- if(error){
-  document.getElementById("links").textContent =
-   "No se pudieron cargar los enlaces.";
-  return;
- }
- allLinks = data || [];
+ document.getElementById("community").textContent=t("community");
+ document.getElementById("heading").textContent=t("heading");
+ document.getElementById("subtitle").textContent=t("subtitle");
+ document.getElementById("search").placeholder=t("search");
+ document.getElementById("available").textContent=t("available");
+ document.getElementById("formHeading").textContent=t("formHeading");
+ document.getElementById("reviewText").textContent=t("review");
+ document.getElementById("title").placeholder=t("title");
+ document.getElementById("url").placeholder=t("url");
+ document.getElementById("choose").textContent=t("choose");
+ document.getElementById("otherOption").textContent=t("other");
+ document.getElementById("description").placeholder=t("description");
+ document.getElementById("submitButton").textContent=t("submit");
+ document.getElementById("footer").textContent=t("footer");
+
+ document.querySelector('[data-category="Todos"]').textContent=t("all");
+
+ document.getElementById("message").textContent="";
  render();
+}
+
+function toggleLanguage(){
+ language = language === "es" ? "en" : "es";
+ localStorage.setItem("linkhub-language",language);
+ updateLanguage();
 }
 
 function filter(category,button){
@@ -139,57 +219,81 @@ function filter(category,button){
 
 function render(){
  const term=document.getElementById("search").value.toLowerCase();
+
  const results=allLinks.filter(x=>
   (selected==="Todos" || x.category===selected) &&
   (x.title.toLowerCase().includes(term) ||
    x.category.toLowerCase().includes(term))
  );
+
  const area=document.getElementById("links");
  area.innerHTML="";
 
  if(!results.length){
-  area.textContent="Todavía no hay enlaces publicados.";
+  area.textContent=t("empty");
   return;
  }
 
  results.forEach(x=>{
   const card=document.createElement("div");
   card.className="card";
+
   const title=document.createElement("h3");
   title.textContent=x.title;
+
   const category=document.createElement("span");
   category.className="small";
   category.textContent=x.category;
+
   const desc=document.createElement("p");
   desc.textContent=x.description || "";
+
   const link=document.createElement("a");
   link.href=x.url;
   link.target="_blank";
   link.rel="noopener noreferrer";
-  link.textContent="Visitar página ↗";
+  link.textContent=t("visit");
+
   card.append(title,category,desc,link);
   area.appendChild(card);
  });
 }
 
+async function loadLinks(){
+ const {data,error}=await db.from("links")
+  .select("id,title,url,category,description")
+  .eq("status","approved")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  document.getElementById("links").textContent=t("loadingError");
+  return;
+ }
+
+ allLinks=data || [];
+ render();
+}
+
 document.getElementById("form").addEventListener("submit",async e=>{
  e.preventDefault();
+
  const message=document.getElementById("message");
 
  if(!db){
-  message.textContent="Primero configura Supabase.";
+  message.textContent=t("config");
   return;
  }
 
  const url=document.getElementById("url").value.trim();
+
  try{
   const parsed=new URL(url);
   if(parsed.protocol!=="https:"){
-   message.textContent="Utiliza una dirección HTTPS.";
+   message.textContent=t("https");
    return;
   }
  }catch{
-  message.textContent="Introduce una dirección válida.";
+  message.textContent=t("invalid");
   return;
  }
 
@@ -204,13 +308,23 @@ document.getElementById("form").addEventListener("submit",async e=>{
  const {error}=await db.from("links").insert([entry]);
 
  if(error){
-  message.textContent="No se pudo enviar. Inténtalo de nuevo.";
+  message.textContent=t("sendError");
   return;
  }
 
- message.textContent="¡Enlace enviado! Espera la revisión.";
+ message.textContent=t("success");
  e.target.reset();
 });
+
+updateLanguage();
+
+if(SUPABASE_URL !== "urlA" && SUPABASE_KEY !== "url"){
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ loadLinks();
+}else{
+ document.getElementById("links").textContent=
+  "Configura la conexión con Supabase.";
+}
 </script>
 </body>
 </html>
