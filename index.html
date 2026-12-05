@@ -51,40 +51,10 @@ button:hover{background:#6542d0}
 #message{margin-top:12px;color:#b8a4ff}
 footer{text-align:center;padding:35px;color:#777}
 
-/* BOTÓN FLOTANTE DE DISCORD */
-.discord-button{
- position:fixed;
- bottom:22px;
- right:22px;
- z-index:9999;
- display:flex;
- align-items:center;
- gap:10px;
- padding:14px 20px;
- border-radius:50px;
- background:#5865F2;
- color:white;
- text-decoration:none;
- font-weight:bold;
- font-size:15px;
- box-shadow:0 5px 20px #0008;
- transition:transform .2s,background .2s;
-}
-.discord-button:hover{
- background:#4752c4;
- transform:translateY(-4px);
-}
-.discord-icon{font-size:21px}
-
 @media(max-width:600px){
  main{margin:30px auto;padding:16px}
  h1{font-size:32px}
  header{padding:18px 5%}
- .discord-button{
-  bottom:15px;
-  right:15px;
-  padding:12px 16px;
- }
 }
 </style>
 </head>
@@ -142,19 +112,8 @@ footer{text-align:center;padding:35px;color:#777}
 
 <footer id="footer">LINK HUB · Directorio comunitario</footer>
 
-<!-- BOTÓN DE DISCORD -->
-<a
- class="discord-button"
- href="https://discord.gg/25RnJTghY"
- target="_blank"
- rel="noopener noreferrer"
->
- <span class="discord-icon">🎮</span>
- <span>Join our Discord</span>
-</a>
-
 <script>
-// COLOCA AQUÍ TUS VALORES REALES DE SUPABASE
+// CONSERVA TUS VALORES REALES DE SUPABASE
 const SUPABASE_URL = "https://hwmgqcvpnmoynrponokh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_IQX6TvpXx9f2-XsKGoTDuA_Ew5eh5xr";
 
@@ -366,10 +325,10 @@ document.getElementById("form").addEventListener("submit",async e=>{
 
 updateLanguage();
 
-// COMPROBAR CONEXIÓN CON SUPABASE
+// CONEXIÓN CON SUPABASE
 if(
- SUPABASE_URL !== "PEGA_TU_SUPABASE_URL" &&
- SUPABASE_KEY !== "PEGA_TU_SUPABASE_ANON_KEY" &&
+ SUPABASE_URL !== "url" &&
+ SUPABASE_KEY !== "url" &&
  SUPABASE_URL.startsWith("https://") &&
  SUPABASE_KEY.length > 20
 ){
