@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LINK HUB</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -14,7 +15,25 @@ body::before{content:"";position:fixed;inset:-30%;z-index:0;pointer-events:none;
 @keyframes bg{to{transform:translate(3%,2%) scale(1.08)}}
 header,main,footer{position:relative;z-index:1}
 header{padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #493166;background:#0a051ecc;backdrop-filter:blur(12px)}
-.logo{font-size:25px;font-weight:bold;color:#c084fc;text-shadow:0 0 18px #a855f799}
+
+.logo{
+ display:flex;
+ flex-direction:column;
+ gap:4px;
+ font-size:25px;
+ font-weight:bold;
+ color:#c084fc;
+ text-shadow:0 0 18px #a855f799;
+}
+
+.owner{
+ font-size:11px;
+ font-weight:normal;
+ letter-spacing:2px;
+ color:#a78bfa;
+ text-shadow:none;
+}
+
 .header-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 main{max-width:1050px;margin:55px auto;padding:20px}
 h1{font-size:42px;margin-bottom:10px}
@@ -52,10 +71,15 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
+
 <body>
 
 <header>
- <div class="logo">✦ LINK HUB</div>
+ <div class="logo">
+  ✦ LINK HUB
+  <span class="owner">OWNER: UNKNOWN</span>
+ </div>
+
  <div class="header-right">
   <span class="small" id="community">DIRECTORIO COMUNITARIO</span>
   <button id="rankingButton" onclick="openRanking()">🏆 Ranking</button>
@@ -88,9 +112,11 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
  <section class="panel">
   <h2 id="formHeading">＋ Enviar un enlace</h2>
   <p class="small" id="reviewText">Los envíos se revisan automáticamente y algunos pueden quedar pendientes.</p>
+
   <form id="form">
    <input id="title" placeholder="Nombre de la página" required maxlength="70">
    <input id="url" type="url" placeholder="https://ejemplo.com" required>
+
    <select id="category" required>
     <option value="">Selecciona una categoría</option>
     <option value="GN-Math">GN-Math</option>
@@ -98,9 +124,11 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
     <option value="Pizza Edition">Pizza Edition</option>
     <option value="Otros">Otros</option>
    </select>
+
    <input id="description" placeholder="Descripción (opcional)" maxlength="160">
    <button type="submit" id="submitButton">Enviar enlace</button>
   </form>
+
   <div id="message" role="status" aria-live="polite"></div>
  </section>
 </main>
