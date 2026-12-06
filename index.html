@@ -462,18 +462,15 @@ document.getElementById("form").addEventListener("submit",async e=>{
   let session=sessionData.session;
 
   if(!session){
-   const {data,error}=await db.auth.signInAnonymously();
-   if(error)throw error;
-   session=data.session;
+   const result=await db.auth.signInAnonymously();
+   if(result.error)throw result.error;
+   session=result.data.session;
   }
 
-  if(
-   session.expires_at &&
-   session.expires_at*1000<Date.now()+30000
-  ){
-   const {data,error}=await db.auth.refreshSession();
-   if(error)throw error;
-   session=data.session;
+  if(session.expires_at && session.expires_at*1000<Date.now()+30000){
+   const result=await db.auth.refreshSession();
+   if(result.error)throw result.error;
+   session=result.data.session;
   }
 
   if(!session?.access_token){
@@ -495,8 +492,23 @@ document.getElementById("form").addEventListener("submit",async e=>{
   });
 
   if(error){
-   console.error("Error de submit-link:",error);
-   throw new Error(error.message||"No se pudo conectar con el moderador.");
+   console.error("Error completo de Supabase:",error);
+
+   let detail=error.message||"Error al conectar con el moderador.";
+
+   try{
+    if(error.context){
+     const response=error.context.clone();
+     const responseBody=await response.text();
+     if(responseBody){
+      detail+=" | Respuesta del servidor: "+responseBody;
+     }
+    }
+   }catch(readError){
+    console.error("No se pudo leer la respuesta:",readError);
+   }
+
+   throw new Error(detail);
   }
 
   if(data?.error){
