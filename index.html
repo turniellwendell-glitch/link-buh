@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LINK HUB</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -21,8 +20,9 @@ header{padding:18px 5%;display:flex;justify-content:space-between;align-items:ce
 main{max-width:1050px;margin:55px auto;padding:20px}
 h1{font-size:42px;margin-bottom:10px}
 .sub{color:#aaa0bd}
-input,select{width:100%;padding:14px;margin:9px 0;background:#170f27;border:1px solid #493166;border-radius:9px;color:white;font-size:15px}
-input:focus,select:focus{outline:none;border-color:#b66cff;box-shadow:0 0 15px #a855f740}
+input,select,textarea{width:100%;padding:14px;margin:9px 0;background:#170f27;border:1px solid #493166;border-radius:9px;color:white;font-size:15px;font-family:Arial,sans-serif}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#b66cff;box-shadow:0 0 15px #a855f740}
 button{padding:12px 17px;background:linear-gradient(135deg,#9333ea,#6d28d9);color:white;border:1px solid #d8b4fe33;border-radius:9px;font-weight:bold;cursor:pointer;transition:.2s}
 button:hover{transform:translateY(-2px);box-shadow:0 0 20px #a855f766}
 button:disabled{opacity:.6;cursor:wait;transform:none}
@@ -43,7 +43,7 @@ button:disabled{opacity:.6;cursor:wait;transform:none}
 .status-working{color:#86efac;background:#14532d33;border-color:#22c55e66}
 .status-down{color:#fca5a5;background:#7f1d1d33;border-color:#ef444466}
 .status-unknown{color:#cbd5e1;background:#33415544;border-color:#94a3b866}
-#message{margin-top:12px;color:#d8b4fe;overflow-wrap:anywhere}
+#message,#ideaMessage{margin-top:12px;color:#d8b4fe;overflow-wrap:anywhere}
 footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f726}
 #profileGate,#rankingModal,.modal-overlay{display:none;position:fixed;inset:0;z-index:20;background:#05020deF;align-items:center;justify-content:center;padding:18px}
 .modal{width:100%;max-width:460px;max-height:90vh;overflow:auto;background:#180f27;border:1px solid #a855f7;border-radius:16px;padding:25px;box-shadow:0 0 45px #7e22ce55}
@@ -66,13 +66,9 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-
 <body>
 <header>
- <div class="logo">
-  ✦ LINK HUB
-  <span class="owner">OWNER: UNKNOWN</span>
- </div>
+ <div class="logo">✦ LINK HUB<span class="owner">OWNER: UNKNOWN</span></div>
  <div class="header-right">
   <span class="small" id="community">DIRECTORIO COMUNITARIO</span>
   <button id="rankingButton" onclick="openRanking()">🏆 Ranking</button>
@@ -100,7 +96,6 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
  </section>
 
  <input id="search" placeholder="🔎 Buscar enlaces..." oninput="render()">
-
  <div class="categories">
   <button class="active" data-category="Todos" onclick="filter('Todos',this)">Todos</button>
   <button data-category="GN-Math" onclick="filter('GN-Math',this)">GN-Math</button>
@@ -121,11 +116,9 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
  <section class="panel">
   <h2 id="formHeading">＋ Enviar un enlace</h2>
   <p class="small" id="reviewText">Los envíos se revisan automáticamente y algunos pueden quedar pendientes.</p>
-
   <form id="form">
    <input id="title" placeholder="Nombre de la página" required maxlength="70">
    <input id="url" type="url" placeholder="https://ejemplo.com" required>
-
    <select id="category" required>
     <option value="">Selecciona una categoría</option>
     <option value="GN-Math">GN-Math</option>
@@ -133,17 +126,34 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
     <option value="Pizza Edition">Pizza Edition</option>
     <option value="Otros">Otros</option>
    </select>
-
    <input id="description" placeholder="Descripción (opcional)" maxlength="160">
    <button type="submit" id="submitButton">Enviar enlace</button>
   </form>
   <div id="message" role="status" aria-live="polite"></div>
  </section>
+
+ <!-- NUEVA SECCIÓN: TENGO UNA IDEA -->
+ <section class="panel">
+  <h2 id="ideaHeading">💡 Tengo una idea</h2>
+  <p class="small" id="ideaDescription">¿Qué te gustaría mejorar o agregar a LINK HUB? ¡Cuéntanos!</p>
+  <form id="ideaForm">
+   <select id="ideaType" required>
+    <option value="">Selecciona el tipo de idea</option>
+    <option value="Nueva categoría">➕ Agregar una categoría</option>
+    <option value="Nueva función">⚙️ Crear una nueva función</option>
+    <option value="Cambio de diseño">🎨 Cambiar el diseño</option>
+    <option value="Nueva sección">📂 Proponer una nueva sección</option>
+    <option value="Otra idea">💭 Otra idea</option>
+   </select>
+   <textarea id="ideaText" maxlength="1000" required placeholder="Escribe tu idea aquí..."></textarea>
+   <button type="submit" id="ideaSubmit">Enviar mi idea</button>
+  </form>
+  <div id="ideaMessage" role="status" aria-live="polite"></div>
+ </section>
 </main>
 
 <footer id="footerText">LINK HUB · Directorio comunitario</footer>
 
-<!-- VENTANA DE IDIOMA Y PERFIL INICIAL -->
 <div id="profileGate">
  <div class="modal">
   <div id="languageStep">
@@ -162,7 +172,6 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
  </div>
 </div>
 
-<!-- EDITAR PERFIL -->
 <div id="profileEditor" class="modal-overlay">
  <div class="modal">
   <h2 id="editProfileTitle">👤 Personalizar perfil</h2>
@@ -178,7 +187,6 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
  </div>
 </div>
 
-<!-- RANKING -->
 <div id="rankingModal">
  <div class="modal">
   <h2 id="rankingTitle">🏆 Top 50 · Enlaces enviados</h2>
@@ -189,154 +197,122 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
 </div>
 
 <script>
-const SUPABASE_URL = "https://hwmgqcvpnmoynrponokh.supabase.co";
-const SUPABASE_KEY = "sb_publishable_IQX6TvpXx9f2-XsKGoTDuA_Ew5eh5xr";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL="https://hwmgqcvpnmoynrponokh.supabase.co";
+const SUPABASE_KEY="sb_publishable_IQX6TvpXx9f2-XsKGoTDuA_Ew5eh5xr";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let currentUser=null;
-let currentProfile=null;
-let allLinks=[];
-let selected="Todos";
-let likedLinkIds=new Set();
-let likeCounts={};
+let currentUser=null,currentProfile=null,allLinks=[],selected="Todos";
+let likedLinkIds=new Set(),likeCounts={};
 
 const translations={
  es:{
-  community:"DIRECTORIO COMUNITARIO",heading:"Encuentra tus enlaces.",
-  subtitle:"Descubre páginas y recursos de la comunidad.",
-  search:"🔎 Buscar enlaces...",available:"Enlaces disponibles",
-  empty:"Todavía no hay enlaces publicados.",visit:"Visitar página ↗",
-  working:"● FUNCIONANDO",notWorking:"● NO FUNCIONA",
-  unknown:"● ESTADO DESCONOCIDO",formHeading:"＋ Enviar un enlace",
-  review:"Los envíos se revisan automáticamente y algunos pueden quedar pendientes.",
-  title:"Nombre de la página",description:"Descripción (opcional)",
-  categoryPlaceholder:"Selecciona una categoría",submit:"Enviar enlace",
-  success:"¡Enlace recibido!",sendError:"No se pudo enviar. Inténtalo de nuevo.",
-  loadingError:"No se pudieron cargar los enlaces.",profile:"Tu perfil:",
-  sent:"Enlaces enviados:",ranking:"🏆 Ranking",
-  rankingTitle:"🏆 Top 50 · Enlaces enviados",
-  rankingDescription:"Los perfiles con más enlaces enviados aparecen arriba.",
-  close:"Cerrar",all:"Todos",other:"Otros",
-  footer:"LINK HUB · Directorio comunitario",
-  welcomeLanguage:"✦ Bienvenido a LINK HUB",
-  chooseLanguage:"Elige tu idioma para continuar.",
-  profileWelcome:"✦ Bienvenido a LINK HUB",
-  profileHint:"Crea tu nombre de perfil. No uses tu nombre real ni información personal.",
-  namePlaceholder:"Elige tu nombre de perfil",
-  createProfile:"Crear mi perfil y entrar",
-  nameLength:"El nombre debe tener entre 3 y 20 caracteres.",
-  nameCharacters:"Usa solo letras, números, espacios o guion bajo.",
-  saving:"Guardando tu perfil...",duplicateName:"Ese nombre ya está ocupado. Prueba otro.",
-  saveError:"No se pudo guardar tu perfil.",
-  connectionError:"No se pudo conectar. Revisa tu conexión e inténtalo otra vez.",
-  firstProfile:"Primero crea tu perfil.",titleLength:"El título debe tener entre 2 y 70 caracteres.",
-  validUrl:"Introduce una dirección válida.",https:"Utiliza una dirección HTTPS.",
-  selectCategory:"Selecciona una categoría.",descriptionLength:"La descripción es demasiado larga.",
-  checkingSession:"Comprobando sesión...",sendingReview:"Enviando enlace a revisión...",
-  pending:"Enlace recibido. Quedó pendiente de revisión.",
-  published:"¡Enlace publicado correctamente!",rejected:"El enlace fue rechazado.",
-  banned:"Esta cuenta ha sido bloqueada.",rankingLoading:"Cargando ranking...",
-  rankingError:"No se pudo cargar el ranking.",noProfiles:"Todavía no hay perfiles.",
-  links:"enlaces",blockedTitle:"Acceso bloqueado",
-  blockedText:"Esta cuenta ha sido bloqueada por incumplir las reglas de LINK HUB.",
-  reason:"Motivo:",sessionMismatch:"La sesión no coincide con tu perfil. Recarga la página.",
-  tokenError:"No se pudo obtener el token de sesión.",moderatorError:"Error al conectar con el moderador.",
-  unknownError:"Error desconocido.",statusPending:"Pendiente",
-  editProfile:"👤 Editar perfil",history:"🕘 Historial",editTitle:"👤 Personalizar perfil",
-  nameLabel:"Nombre de perfil",avatarLabel:"URL de tu avatar",bioLabel:"Descripción",
-  nameInput:"Tu nombre",bioInput:"Cuéntanos algo sobre tu perfil",
-  save:"Guardar cambios",cancel:"Cancelar",saved:"Perfil actualizado correctamente.",
-  historyTitle:"🕘 Mi historial",historyEmpty:"Todavía no has visitado enlaces.",
-  historyError:"No se pudo cargar el historial.",like:"Me gusta",unlike:"Te gusta",
-  likes:"Me gusta",profileError:"No se pudo actualizar el perfil.",
-  invalidAvatar:"La imagen debe usar una dirección HTTPS válida.",
-  visitError:"No se pudo guardar la visita."
+ community:"DIRECTORIO COMUNITARIO",heading:"Encuentra tus enlaces.",subtitle:"Descubre páginas y recursos de la comunidad.",
+ search:"🔎 Buscar enlaces...",available:"Enlaces disponibles",empty:"Todavía no hay enlaces publicados.",
+ visit:"Visitar página ↗",working:"● FUNCIONANDO",notWorking:"● NO FUNCIONA",unknown:"● ESTADO DESCONOCIDO",
+ formHeading:"＋ Enviar un enlace",review:"Los envíos se revisan automáticamente y algunos pueden quedar pendientes.",
+ title:"Nombre de la página",description:"Descripción (opcional)",categoryPlaceholder:"Selecciona una categoría",
+ submit:"Enviar enlace",success:"¡Enlace recibido!",sendError:"No se pudo enviar. Inténtalo de nuevo.",
+ loadingError:"No se pudieron cargar los enlaces.",profile:"Tu perfil:",sent:"Enlaces enviados:",
+ ranking:"🏆 Ranking",rankingTitle:"🏆 Top 50 · Enlaces enviados",
+ rankingDescription:"Los perfiles con más enlaces enviados aparecen arriba.",close:"Cerrar",all:"Todos",other:"Otros",
+ footer:"LINK HUB · Directorio comunitario",welcomeLanguage:"✦ Bienvenido a LINK HUB",
+ chooseLanguage:"Elige tu idioma para continuar.",profileWelcome:"✦ Bienvenido a LINK HUB",
+ profileHint:"Crea tu nombre de perfil. No uses tu nombre real ni información personal.",
+ namePlaceholder:"Elige tu nombre de perfil",createProfile:"Crear mi perfil y entrar",
+ nameLength:"El nombre debe tener entre 3 y 20 caracteres.",nameCharacters:"Usa solo letras, números, espacios o guion bajo.",
+ saving:"Guardando tu perfil...",duplicateName:"Ese nombre ya está ocupado. Prueba otro.",
+ saveError:"No se pudo guardar tu perfil.",connectionError:"No se pudo conectar. Revisa tu conexión e inténtalo otra vez.",
+ firstProfile:"Primero crea tu perfil.",titleLength:"El título debe tener entre 2 y 70 caracteres.",
+ validUrl:"Introduce una dirección válida.",https:"Utiliza una dirección HTTPS.",
+ selectCategory:"Selecciona una categoría.",descriptionLength:"La descripción es demasiado larga.",
+ checkingSession:"Comprobando sesión...",sendingReview:"Enviando enlace a revisión...",
+ pending:"Enlace recibido. Quedó pendiente de revisión.",published:"¡Enlace publicado correctamente!",
+ rejected:"El enlace fue rechazado.",banned:"Esta cuenta ha sido bloqueada.",
+ rankingLoading:"Cargando ranking...",rankingError:"No se pudo cargar el ranking.",
+ noProfiles:"Todavía no hay perfiles.",links:"enlaces",blockedTitle:"Acceso bloqueado",
+ blockedText:"Esta cuenta ha sido bloqueada por incumplir las reglas de LINK HUB.",
+ reason:"Motivo:",sessionMismatch:"La sesión no coincide con tu perfil. Recarga la página.",
+ tokenError:"No se pudo obtener el token de sesión.",moderatorError:"Error al conectar con el moderador.",
+ unknownError:"Error desconocido.",editProfile:"👤 Editar perfil",history:"🕘 Historial",
+ editTitle:"👤 Personalizar perfil",nameLabel:"Nombre de perfil",avatarLabel:"URL de tu avatar",
+ bioLabel:"Descripción",nameInput:"Tu nombre",bioInput:"Cuéntanos algo sobre tu perfil",
+ save:"Guardar cambios",cancel:"Cancelar",saved:"Perfil actualizado correctamente.",
+ historyTitle:"🕘 Mi historial",historyEmpty:"Todavía no has visitado enlaces.",
+ historyError:"No se pudo cargar el historial.",like:"Me gusta",unlike:"Te gusta",
+ likes:"Me gusta",profileError:"No se pudo actualizar el perfil.",
+ invalidAvatar:"La imagen debe usar una dirección HTTPS válida.",visitError:"No se pudo guardar la visita.",
+ ideaHeading:"💡 Tengo una idea",ideaDescription:"¿Qué te gustaría mejorar o agregar a LINK HUB? ¡Cuéntanos!",
+ ideaPlaceholder:"Escribe tu idea aquí...",ideaSelect:"Selecciona el tipo de idea",
+ ideaSubmit:"Enviar mi idea",ideaSuccess:"¡Tu idea fue enviada! Gracias por ayudar a mejorar LINK HUB.",
+ ideaError:"No se pudo enviar tu idea. Inténtalo de nuevo.",ideaEmpty:"Escribe tu idea antes de enviarla."
  },
  en:{
-  community:"COMMUNITY DIRECTORY",heading:"Find your links.",
-  subtitle:"Discover community websites and resources.",
-  search:"🔎 Search links...",available:"Available links",
-  empty:"There are no published links yet.",visit:"Visit website ↗",
-  working:"● WORKING",notWorking:"● NOT WORKING",
-  unknown:"● STATUS UNKNOWN",formHeading:"＋ Submit a link",
-  review:"Submissions are checked automatically; some may remain pending.",
-  title:"Website name",description:"Description (optional)",
-  categoryPlaceholder:"Select a category",submit:"Submit link",
-  success:"Link received!",sendError:"Could not submit. Please try again.",
-  loadingError:"Could not load the links.",profile:"Your profile:",
-  sent:"Links submitted:",ranking:"🏆 Ranking",
-  rankingTitle:"🏆 Top 50 · Links submitted",
-  rankingDescription:"Profiles with the most submitted links appear first.",
-  close:"Close",all:"All",other:"Other",
-  footer:"LINK HUB · Community directory",
-  welcomeLanguage:"✦ Welcome to LINK HUB",
-  chooseLanguage:"Choose your language to continue.",
-  profileWelcome:"✦ Welcome to LINK HUB",
-  profileHint:"Create your profile name. Do not use your real name or personal information.",
-  namePlaceholder:"Choose your profile name",
-  createProfile:"Create my profile and enter",
-  nameLength:"Your name must be between 3 and 20 characters.",
-  nameCharacters:"Use only letters, numbers, spaces or underscores.",
-  saving:"Saving your profile...",duplicateName:"That name is already taken. Try another.",
-  saveError:"Could not save your profile.",
-  connectionError:"Could not connect. Check your connection and try again.",
-  firstProfile:"Create your profile first.",titleLength:"The title must be between 2 and 70 characters.",
-  validUrl:"Enter a valid web address.",https:"Use an HTTPS address.",
-  selectCategory:"Select a category.",descriptionLength:"The description is too long.",
-  checkingSession:"Checking session...",sendingReview:"Submitting link for review...",
-  pending:"Link received. It is pending review.",
-  published:"Link published successfully!",rejected:"The link was rejected.",
-  banned:"This account has been blocked.",rankingLoading:"Loading ranking...",
-  rankingError:"Could not load the ranking.",noProfiles:"There are no profiles yet.",
-  links:"links",blockedTitle:"Access blocked",
-  blockedText:"This account has been blocked for breaking LINK HUB rules.",
-  reason:"Reason:",sessionMismatch:"The session does not match your profile. Reload the page.",
-  tokenError:"Could not get the session token.",moderatorError:"Error connecting to the moderator.",
-  unknownError:"Unknown error.",statusPending:"Pending",
-  editProfile:"👤 Edit profile",history:"🕘 History",editTitle:"👤 Customize profile",
-  nameLabel:"Profile name",avatarLabel:"Avatar URL",bioLabel:"Description",
-  nameInput:"Your name",bioInput:"Tell us something about your profile",
-  save:"Save changes",cancel:"Cancel",saved:"Profile updated successfully.",
-  historyTitle:"🕘 My history",historyEmpty:"You haven't visited any links yet.",
-  historyError:"Could not load history.",like:"Like",unlike:"Liked",
-  likes:"Likes",profileError:"Could not update the profile.",
-  invalidAvatar:"The image must use a valid HTTPS address.",
-  visitError:"Could not save the visit."
+ community:"COMMUNITY DIRECTORY",heading:"Find your links.",subtitle:"Discover community websites and resources.",
+ search:"🔎 Search links...",available:"Available links",empty:"There are no published links yet.",
+ visit:"Visit website ↗",working:"● WORKING",notWorking:"● NOT WORKING",unknown:"● STATUS UNKNOWN",
+ formHeading:"＋ Submit a link",review:"Submissions are checked automatically; some may remain pending.",
+ title:"Website name",description:"Description (optional)",categoryPlaceholder:"Select a category",
+ submit:"Submit link",success:"Link received!",sendError:"Could not submit. Please try again.",
+ loadingError:"Could not load the links.",profile:"Your profile:",sent:"Links submitted:",
+ ranking:"🏆 Ranking",rankingTitle:"🏆 Top 50 · Links submitted",
+ rankingDescription:"Profiles with the most submitted links appear first.",close:"Close",all:"All",other:"Other",
+ footer:"LINK HUB · Community directory",welcomeLanguage:"✦ Welcome to LINK HUB",
+ chooseLanguage:"Choose your language to continue.",profileWelcome:"✦ Welcome to LINK HUB",
+ profileHint:"Create your profile name. Do not use your real name or personal information.",
+ namePlaceholder:"Choose your profile name",createProfile:"Create my profile and enter",
+ nameLength:"Your name must be between 3 and 20 characters.",nameCharacters:"Use only letters, numbers, spaces or underscores.",
+ saving:"Saving your profile...",duplicateName:"That name is already taken. Try another.",
+ saveError:"Could not save your profile.",connectionError:"Could not connect. Check your connection and try again.",
+ firstProfile:"Create your profile first.",titleLength:"The title must be between 2 and 70 characters.",
+ validUrl:"Enter a valid web address.",https:"Use an HTTPS address.",
+ selectCategory:"Select a category.",descriptionLength:"The description is too long.",
+ checkingSession:"Checking session...",sendingReview:"Submitting link for review...",
+ pending:"Link received. It is pending review.",published:"Link published successfully!",
+ rejected:"The link was rejected.",banned:"This account has been blocked.",
+ rankingLoading:"Loading ranking...",rankingError:"Could not load the ranking.",
+ noProfiles:"There are no profiles yet.",links:"links",blockedTitle:"Access blocked",
+ blockedText:"This account has been blocked for breaking LINK HUB rules.",
+ reason:"Reason:",sessionMismatch:"The session does not match your profile. Reload the page.",
+ tokenError:"Could not get the session token.",moderatorError:"Error connecting to the moderator.",
+ unknownError:"Unknown error.",editProfile:"👤 Edit profile",history:"🕘 History",
+ editTitle:"👤 Customize profile",nameLabel:"Profile name",avatarLabel:"Avatar URL",
+ bioLabel:"Description",nameInput:"Your name",bioInput:"Tell us something about your profile",
+ save:"Save changes",cancel:"Cancel",saved:"Profile updated successfully.",
+ historyTitle:"🕘 My history",historyEmpty:"You haven't visited any links yet.",
+ historyError:"Could not load history.",like:"Like",unlike:"Liked",
+ likes:"Likes",profileError:"Could not update the profile.",
+ invalidAvatar:"The image must use a valid HTTPS address.",visitError:"Could not save the visit.",
+ ideaHeading:"💡 I have an idea",ideaDescription:"What would you like to improve or add to LINK HUB? Tell us!",
+ ideaPlaceholder:"Write your idea here...",ideaSelect:"Select the idea type",
+ ideaSubmit:"Send my idea",ideaSuccess:"Your idea was sent! Thanks for helping improve LINK HUB.",
+ ideaError:"Could not send your idea. Please try again.",ideaEmpty:"Write your idea before sending it."
  }
 };
 
 let language=localStorage.getItem("linkhub-language")||
  (navigator.language.toLowerCase().startsWith("es")?"es":"en");
-
 function tr(key){return translations[language][key]||key}
 
 function updateLanguage(){
  document.documentElement.lang=language;
  document.getElementById("language").textContent=language==="es"?"EN":"ES";
  const ids={
-  community:"community",heading:"heading",subtitle:"subtitle",
-  available:"available",formHeading:"formHeading",review:"reviewText",
-  title:"title",description:"description",submit:"submitButton",
-  profile:"profileLabel",sent:"sentLabel",ranking:"rankingButton",
-  rankingTitle:"rankingTitle",rankingDescription:"rankingDescription",
-  close:"closeRankingButton",footer:"footerText",
-  welcomeLanguage:"welcomeLanguage",chooseLanguage:"chooseLanguage",
-  profileWelcome:"profileWelcome",profileHint:"profileHint",
-  namePlaceholder:"newProfileName",createProfile:"createProfileButton",
-  editProfile:"editProfileButton",history:"historyButton",
-  editTitle:"editProfileTitle",nameLabel:"editNameLabel",
-  avatarLabel:"editAvatarLabel",bioLabel:"editBioLabel",
-  save:"saveProfileButton",cancel:"cancelProfileButton",
-  historyTitle:"historyTitle",closeHistoryButton:"closeHistoryButton"
+ community:"community",heading:"heading",subtitle:"subtitle",available:"available",
+ formHeading:"formHeading",review:"reviewText",title:"title",description:"description",
+ submit:"submitButton",profile:"profileLabel",sent:"sentLabel",ranking:"rankingButton",
+ rankingTitle:"rankingTitle",rankingDescription:"rankingDescription",close:"closeRankingButton",
+ footer:"footerText",welcomeLanguage:"welcomeLanguage",chooseLanguage:"chooseLanguage",
+ profileWelcome:"profileWelcome",profileHint:"profileHint",namePlaceholder:"newProfileName",
+ createProfile:"createProfileButton",editProfile:"editProfileButton",history:"historyButton",
+ editTitle:"editProfileTitle",nameLabel:"editNameLabel",avatarLabel:"editAvatarLabel",
+ bioLabel:"editBioLabel",save:"saveProfileButton",cancel:"cancelProfileButton",
+ historyTitle:"historyTitle",closeHistory:"closeHistoryButton",
+ ideaHeading:"ideaHeading",ideaDescription:"ideaDescription",ideaSubmit:"ideaSubmit"
  };
  for(const [key,id] of Object.entries(ids)){
-  const el=document.getElementById(id);
-  if(!el)continue;
-  if(key==="title"||key==="description"||key==="namePlaceholder"){
-   el.placeholder=tr(key);
-  }else{
-   el.textContent=tr(key);
-  }
+  const el=document.getElementById(id);if(!el)continue;
+  if(["title","description","namePlaceholder"].includes(key))el.placeholder=tr(key);
+  else el.textContent=tr(key);
  }
  document.getElementById("search").placeholder=tr("search");
  document.getElementById("category").options[0].textContent=tr("categoryPlaceholder");
@@ -344,112 +320,77 @@ function updateLanguage(){
  document.querySelector('[data-category="Otros"]').textContent=tr("other");
  document.getElementById("editName").placeholder=tr("nameInput");
  document.getElementById("editBio").placeholder=tr("bioInput");
+ document.getElementById("ideaType").options[0].textContent=tr("ideaSelect");
+ document.getElementById("ideaText").placeholder=tr("ideaPlaceholder");
  render();
 }
-
-function toggleLanguage(){
- language=language==="es"?"en":"es";
- localStorage.setItem("linkhub-language",language);
- updateLanguage();
-}
-
+function toggleLanguage(){language=language==="es"?"en":"es";localStorage.setItem("linkhub-language",language);updateLanguage()}
 function showProfileGate(){
  document.getElementById("profileGate").style.display="flex";
  document.getElementById("languageStep").style.display="block";
  document.getElementById("nameStep").style.display="none";
  document.getElementById("profileStatus").textContent="";
 }
-
 function chooseLanguage(value){
- language=value;
- localStorage.setItem("linkhub-language",language);
- updateLanguage();
+ language=value;localStorage.setItem("linkhub-language",language);updateLanguage();
  document.getElementById("languageStep").style.display="none";
  document.getElementById("nameStep").style.display="block";
  document.getElementById("profileStatus").textContent="";
  document.getElementById("newProfileName").focus();
 }
-
 function showBannedPage(reason){
  const wrapper=document.createElement("div");
  wrapper.style.cssText="min-height:100vh;background:#080510;color:white;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;font-family:Arial";
- const box=document.createElement("div");
- const h=document.createElement("h1");
- h.style.color="#c084fc";h.textContent=tr("blockedTitle");
- const p=document.createElement("p");p.textContent=tr("blockedText");
- const r=document.createElement("p");r.textContent=tr("reason")+" "+String(reason||"");
- box.append(h,p,r);wrapper.appendChild(box);document.body.replaceChildren(wrapper);
+ const box=document.createElement("div"),h=document.createElement("h1"),p=document.createElement("p"),r=document.createElement("p");
+ h.style.color="#c084fc";h.textContent=tr("blockedTitle");p.textContent=tr("blockedText");
+ r.textContent=tr("reason")+" "+String(reason||"");box.append(h,p,r);wrapper.appendChild(box);document.body.replaceChildren(wrapper);
 }
 
 async function startApp(){
  try{
-  let {data:{session},error}=await db.auth.getSession();
-  if(error)throw error;
-  if(!session){
-   const result=await db.auth.signInAnonymously();
-   if(result.error)throw result.error;
-   session=result.data.session;
-  }
+  let {data:{session},error}=await db.auth.getSession();if(error)throw error;
+  if(!session){const result=await db.auth.signInAnonymously();if(result.error)throw result.error;session=result.data.session}
   currentUser=session.user;
-
   const {data:profile,error:profileError}=await db.from("profiles")
    .select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio")
    .eq("id",currentUser.id).maybeSingle();
-
   if(profileError)throw profileError;
   if(profile?.banned){showBannedPage(profile.ban_reason);return}
   if(!profile){showProfileGate();return}
-  currentProfile=profile;
-  enterSite();
+  currentProfile=profile;enterSite();
  }catch(error){
-  console.error(error);
-  showProfileGate();
+  console.error(error);showProfileGate();
   document.getElementById("languageStep").style.display="none";
   document.getElementById("nameStep").style.display="block";
   document.getElementById("profileStatus").textContent=tr("connectionError");
  }
 }
-
 async function createProfile(){
- const button=document.getElementById("createProfileButton");
- const status=document.getElementById("profileStatus");
+ const button=document.getElementById("createProfileButton"),status=document.getElementById("profileStatus");
  const name=document.getElementById("newProfileName").value.trim();
-
  if(name.length<3||name.length>20){status.textContent=tr("nameLength");return}
  if(!/^[a-zA-Z0-9_áéíóúÁÉÍÓÚñÑ -]+$/.test(name)){status.textContent=tr("nameCharacters");return}
-
  button.disabled=true;status.textContent=tr("saving");
  try{
-  const {data,error}=await db.from("profiles").insert([{
-   id:currentUser.id,display_name:name,submitted_count:0
-  }]).select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio").single();
-
-  if(error){
-   status.textContent=error.code==="23505"?tr("duplicateName"):tr("saveError");
-   return;
-  }
+  const {data,error}=await db.from("profiles").insert([{id:currentUser.id,display_name:name,submitted_count:0}])
+   .select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio").single();
+  if(error){status.textContent=error.code==="23505"?tr("duplicateName"):tr("saveError");return}
   if(data.banned){showBannedPage(data.ban_reason);return}
-  currentProfile=data;
-  document.getElementById("profileGate").style.display="none";
-  enterSite();
- }catch(error){
-  console.error(error);status.textContent=tr("saveError");
- }finally{button.disabled=false}
+  currentProfile=data;document.getElementById("profileGate").style.display="none";enterSite();
+ }catch(error){console.error(error);status.textContent=tr("saveError")}
+ finally{button.disabled=false}
 }
-
 function enterSite(){
  document.getElementById("profileGate").style.display="none";
- updateProfileDisplay();
- document.getElementById("myCount").textContent=currentProfile.submitted_count||0;
+ updateProfileDisplay();document.getElementById("myCount").textContent=currentProfile.submitted_count||0;
+ console.log("LINK HUB - MI ID DE USUARIO:",currentUser.id);
  loadLinks();
 }
-
 function updateProfileDisplay(){
  document.getElementById("myName").textContent=currentProfile.display_name||"";
  document.getElementById("myBio").textContent=currentProfile.bio||"";
  document.getElementById("myAvatar").src=currentProfile.avatar_url||"https://placehold.co/80x80/211331/ffffff?text=User";
 }
-
 function openProfile(){
  if(!currentProfile)return;
  document.getElementById("editName").value=currentProfile.display_name||"";
@@ -458,335 +399,193 @@ function openProfile(){
  document.getElementById("editProfileStatus").textContent="";
  document.getElementById("profileEditor").style.display="flex";
 }
-
 function closeProfile(){document.getElementById("profileEditor").style.display="none"}
-
 async function saveProfile(){
  const status=document.getElementById("editProfileStatus");
- const name=document.getElementById("editName").value.trim();
- const avatar=document.getElementById("editAvatar").value.trim();
- const bio=document.getElementById("editBio").value.trim();
-
+ const name=document.getElementById("editName").value.trim(),avatar=document.getElementById("editAvatar").value.trim(),bio=document.getElementById("editBio").value.trim();
  if(name.length<3||name.length>20){status.textContent=tr("nameLength");return}
  if(!/^[a-zA-Z0-9_áéíóúÁÉÍÓÚñÑ -]+$/.test(name)){status.textContent=tr("nameCharacters");return}
- if(avatar){
-  try{if(new URL(avatar).protocol!=="https:")throw new Error()}
-  catch{status.textContent=tr("invalidAvatar");return}
- }
-
- const button=document.getElementById("saveProfileButton");
- button.disabled=true;
+ if(avatar){try{if(new URL(avatar).protocol!=="https:")throw new Error()}catch{status.textContent=tr("invalidAvatar");return}}
+ const button=document.getElementById("saveProfileButton");button.disabled=true;
  try{
-  const {data,error}=await db.from("profiles")
-   .update({display_name:name,avatar_url:avatar||null,bio:bio})
-   .eq("id",currentUser.id)
-   .select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio")
-   .single();
-
-  if(error){
-   status.textContent=error.code==="23505"?tr("duplicateName"):tr("profileError");
-   return;
-  }
-  currentProfile=data;
-  updateProfileDisplay();
-  closeProfile();
- }catch(error){
-  console.error(error);status.textContent=tr("profileError");
- }finally{button.disabled=false}
+  const {data,error}=await db.from("profiles").update({display_name:name,avatar_url:avatar||null,bio})
+   .eq("id",currentUser.id).select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio").single();
+  if(error){status.textContent=error.code==="23505"?tr("duplicateName"):tr("profileError");return}
+  currentProfile=data;updateProfileDisplay();closeProfile();
+ }catch(error){console.error(error);status.textContent=tr("profileError")}
+ finally{button.disabled=false}
 }
-
 function filter(category,button){
- selected=category;
- document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
- render();
+ selected=category;document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");render();
 }
-
 async function loadLikeData(){
  if(!currentUser)return;
- const ids=allLinks.map(x=>x.id);
- likedLinkIds=new Set();
- likeCounts={};
+ const ids=allLinks.map(x=>x.id);likedLinkIds=new Set();likeCounts={};
  if(!ids.length){render();return}
-
- const {data,error}=await db.from("link_likes")
-  .select("link_id,user_id").in("link_id",ids);
-
+ const {data,error}=await db.from("link_likes").select("link_id,user_id").in("link_id",ids);
  if(error){console.error("Likes:",error);render();return}
-
- (data||[]).forEach(row=>{
-  likeCounts[row.link_id]=(likeCounts[row.link_id]||0)+1;
-  if(row.user_id===currentUser.id)likedLinkIds.add(row.link_id);
- });
+ (data||[]).forEach(row=>{likeCounts[row.link_id]=(likeCounts[row.link_id]||0)+1;if(row.user_id===currentUser.id)likedLinkIds.add(row.link_id)});
  render();
 }
-
 async function toggleLike(linkId,button){
- if(!currentUser)return;
- button.disabled=true;
- const alreadyLiked=likedLinkIds.has(linkId);
+ if(!currentUser)return;button.disabled=true;const alreadyLiked=likedLinkIds.has(linkId);
  try{
   if(alreadyLiked){
-   const {error}=await db.from("link_likes").delete()
-    .eq("user_id",currentUser.id).eq("link_id",linkId);
-   if(error)throw error;
-   likedLinkIds.delete(linkId);
-   likeCounts[linkId]=Math.max(0,(likeCounts[linkId]||1)-1);
+   const {error}=await db.from("link_likes").delete().eq("user_id",currentUser.id).eq("link_id",linkId);
+   if(error)throw error;likedLinkIds.delete(linkId);likeCounts[linkId]=Math.max(0,(likeCounts[linkId]||1)-1);
   }else{
-   const {error}=await db.from("link_likes").insert({
-    user_id:currentUser.id,link_id:linkId
-   });
-   if(error)throw error;
-   likedLinkIds.add(linkId);
-   likeCounts[linkId]=(likeCounts[linkId]||0)+1;
+   const {error}=await db.from("link_likes").insert({user_id:currentUser.id,link_id:linkId});
+   if(error)throw error;likedLinkIds.add(linkId);likeCounts[linkId]=(likeCounts[linkId]||0)+1;
   }
   render();
- }catch(error){
-  console.error(error);
-  alert(language==="es"?"No se pudo guardar tu voto.":"Could not save your vote.");
-  button.disabled=false;
- }
+ }catch(error){console.error(error);alert(language==="es"?"No se pudo guardar tu voto.":"Could not save your vote.");button.disabled=false}
 }
-
 async function recordVisit(linkId){
  if(!currentUser)return;
  try{
-  const {error}=await db.from("link_history").upsert({
-   user_id:currentUser.id,
-   link_id:linkId,
-   visited_at:new Date().toISOString()
-  },{onConflict:"user_id,link_id"});
+  const {error}=await db.from("link_history").upsert({user_id:currentUser.id,link_id:linkId,visited_at:new Date().toISOString()},{onConflict:"user_id,link_id"});
   if(error)throw error;
  }catch(error){console.error("History:",error)}
 }
-
 async function openHistory(){
- const panel=document.getElementById("historyPanel");
- const list=document.getElementById("historyList");
- panel.style.display="block";
- list.textContent=language==="es"?"Cargando historial...":"Loading history...";
+ const panel=document.getElementById("historyPanel"),list=document.getElementById("historyList");
+ panel.style.display="block";list.textContent=language==="es"?"Cargando historial...":"Loading history...";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
-
- const {data,error}=await db.from("link_history")
-  .select("link_id,visited_at,visit_count,links(id,title,url,category)")
-  .eq("user_id",currentUser.id)
-  .order("visited_at",{ascending:false})
-  .limit(50);
-
+ const {data,error}=await db.from("link_history").select("link_id,visited_at,visit_count,links(id,title,url,category)")
+  .eq("user_id",currentUser.id).order("visited_at",{ascending:false}).limit(50);
  list.innerHTML="";
- if(error){
-  list.textContent=tr("historyError");
-  console.error(error);return;
- }
- if(!data||!data.length){
-  list.textContent=tr("historyEmpty");return;
- }
-
+ if(error){list.textContent=tr("historyError");console.error(error);return}
+ if(!data||!data.length){list.textContent=tr("historyEmpty");return}
  data.forEach(row=>{
-  const item=document.createElement("div");
-  item.className="history-item";
-  const title=document.createElement("a");
-  title.href=row.links?.url||"#";
-  title.target="_blank";title.rel="noopener noreferrer";
-  title.textContent=row.links?.title||"Enlace";
-  const details=document.createElement("div");
-  details.className="small";
-  details.textContent=(row.links?.category||"")+" · "+new Date(row.visited_at).toLocaleString();
-  item.append(title,details);
-  list.appendChild(item);
+  const item=document.createElement("div");item.className="history-item";
+  const title=document.createElement("a");title.href=row.links?.url||"#";title.target="_blank";title.rel="noopener noreferrer";title.textContent=row.links?.title||"Enlace";
+  const details=document.createElement("div");details.className="small";details.textContent=(row.links?.category||"")+" · "+new Date(row.visited_at).toLocaleString();
+  item.append(title,details);list.appendChild(item);
  });
 }
-
 function closeHistory(){document.getElementById("historyPanel").style.display="none"}
-
 function render(){
  const term=document.getElementById("search").value.toLowerCase();
- const results=allLinks.filter(x=>
-  x.is_hidden!==true &&
-  (selected==="Todos"||x.category===selected) &&
-  (x.title.toLowerCase().includes(term)||
-   x.category.toLowerCase().includes(term)||
-   (x.description||"").toLowerCase().includes(term))
- );
- const area=document.getElementById("links");
- area.innerHTML="";
+ const results=allLinks.filter(x=>x.is_hidden!==true&&(selected==="Todos"||x.category===selected)&&
+  (x.title.toLowerCase().includes(term)||x.category.toLowerCase().includes(term)||(x.description||"").toLowerCase().includes(term)));
+ const area=document.getElementById("links");area.innerHTML="";
  if(!results.length){area.textContent=tr("empty");return}
-
  results.forEach(x=>{
   const card=document.createElement("div");card.className="card";
   const title=document.createElement("h3");title.textContent=x.title;
   const category=document.createElement("span");category.className="small";category.textContent=x.category;
   const desc=document.createElement("p");desc.textContent=x.description||"";
-  const link=document.createElement("a");
-  link.href=x.url;link.target="_blank";link.rel="noopener noreferrer";
-  link.textContent=tr("visit");
+  const link=document.createElement("a");link.href=x.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=tr("visit");
   link.addEventListener("click",()=>recordVisit(x.id));
-
   const status=document.createElement("div");status.className="status-badge";
   if(x.is_working===true){status.classList.add("status-working");status.textContent=tr("working")}
   else if(x.is_working===false){status.classList.add("status-down");status.textContent=tr("notWorking")}
   else{status.classList.add("status-unknown");status.textContent=tr("unknown")}
-
   const actions=document.createElement("div");actions.className="card-actions";
-  const like=document.createElement("button");
-  const liked=likedLinkIds.has(x.id);
+  const like=document.createElement("button"),liked=likedLinkIds.has(x.id);
   like.className="like-button"+(liked?" liked":"");
   like.textContent=(liked?"❤️ ":"🤍 ")+(liked?tr("unlike"):tr("like"))+" · "+(likeCounts[x.id]||0);
   like.addEventListener("click",()=>toggleLike(x.id,like));
-  actions.appendChild(like);
-
-  card.append(title,category,desc,link,status,actions);
-  area.appendChild(card);
+  actions.appendChild(like);card.append(title,category,desc,link,status,actions);area.appendChild(card);
  });
 }
-
-/* CARGAR ENLACES APROBADOS */
 async function loadLinks(){
- const {data,error}=await db.from("links")
-  .select("id,title,url,category,description,is_working,is_hidden")
-  .eq("status","approved")
-  .eq("is_hidden",false)
-  .order("created_at",{ascending:false});
-
- if(error){
-  document.getElementById("links").textContent=tr("loadingError");
-  console.error(error);return;
- }
- allLinks=data||[];
- await loadLikeData();
+ const {data,error}=await db.from("links").select("id,title,url,category,description,is_working,is_hidden")
+  .eq("status","approved").eq("is_hidden",false).order("created_at",{ascending:false});
+ if(error){document.getElementById("links").textContent=tr("loadingError");console.error(error);return}
+ allLinks=data||[];await loadLikeData();
 }
-
 async function refreshMyProfile(){
- const {data,error}=await db.from("profiles")
-  .select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio")
+ const {data,error}=await db.from("profiles").select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio")
   .eq("id",currentUser.id).single();
-
- if(!error&&data){
-  if(data.banned){showBannedPage(data.ban_reason);return}
-  currentProfile=data;
-  document.getElementById("myCount").textContent=data.submitted_count||0;
-  updateProfileDisplay();
- }
+ if(!error&&data){if(data.banned){showBannedPage(data.ban_reason);return}currentProfile=data;document.getElementById("myCount").textContent=data.submitted_count||0;updateProfileDisplay()}
 }
 
-/* ENVÍO DE ENLACES */
+/* ENVIAR ENLACES */
 document.getElementById("form").addEventListener("submit",async e=>{
- e.preventDefault();
- const message=document.getElementById("message");
- const submitButton=document.getElementById("submitButton");
-
- if(!currentUser||!currentProfile){
-  message.textContent=tr("firstProfile");showProfileGate();return;
- }
-
+ e.preventDefault();const message=document.getElementById("message"),submitButton=document.getElementById("submitButton");
+ if(!currentUser||!currentProfile){message.textContent=tr("firstProfile");showProfileGate();return}
  const url=document.getElementById("url").value.trim();
- try{
-  const parsed=new URL(url);
-  if(parsed.protocol!=="https:"){message.textContent=tr("https");return}
- }catch{message.textContent=tr("validUrl");return}
-
- const payload={
-  title:document.getElementById("title").value.trim(),
-  url:url,
-  category:document.getElementById("category").value,
-  description:document.getElementById("description").value.trim()
- };
-
+ try{const parsed=new URL(url);if(parsed.protocol!=="https:"){message.textContent=tr("https");return}}
+ catch{message.textContent=tr("validUrl");return}
+ const payload={title:document.getElementById("title").value.trim(),url,category:document.getElementById("category").value,description:document.getElementById("description").value.trim()};
  if(payload.title.length<2||payload.title.length>70){message.textContent=tr("titleLength");return}
  if(!payload.category){message.textContent=tr("selectCategory");return}
  if(payload.description.length>160){message.textContent=tr("descriptionLength");return}
-
  submitButton.disabled=true;message.textContent=tr("checkingSession");
  try{
-  let {data:sessionData,error:sessionError}=await db.auth.getSession();
-  if(sessionError)throw sessionError;
+  let {data:sessionData,error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;
   let session=sessionData.session;
-
-  if(!session){
-   const result=await db.auth.signInAnonymously();
-   if(result.error)throw result.error;
-   session=result.data.session;
-  }
-
-  if(session.expires_at&&session.expires_at*1000<Date.now()+30000){
-   const result=await db.auth.refreshSession();
-   if(result.error)throw result.error;
-   session=result.data.session;
-  }
-
+  if(!session){const result=await db.auth.signInAnonymously();if(result.error)throw result.error;session=result.data.session}
+  if(session.expires_at&&session.expires_at*1000<Date.now()+30000){const result=await db.auth.refreshSession();if(result.error)throw result.error;session=result.data.session}
   if(!session?.access_token)throw new Error(tr("tokenError"));
   if(session.user.id!==currentUser.id)throw new Error(tr("sessionMismatch"));
-
   message.textContent=tr("sendingReview");
-  const {data,error}=await db.functions.invoke("submit-link",{
-   body:payload,
-   headers:{Authorization:`Bearer ${session.access_token}`,apikey:SUPABASE_KEY}
-  });
-
+  const {data,error}=await db.functions.invoke("submit-link",{body:payload,headers:{Authorization:`Bearer ${session.access_token}`,apikey:SUPABASE_KEY}});
   if(error){
-   console.error("Error completo de Supabase:",error);
-   let detail=error.message||tr("moderatorError");
-   try{
-    if(error.context){
-     const response=error.context.clone();
-     const responseBody=await response.text();
-     if(responseBody)detail+=" | "+responseBody;
-    }
-   }catch(readError){console.error(readError)}
+   console.error("Error completo de Supabase:",error);let detail=error.message||tr("moderatorError");
+   try{if(error.context){const response=error.context.clone(),responseBody=await response.text();if(responseBody)detail+=" | "+responseBody}}catch(readError){console.error(readError)}
    throw new Error(detail);
   }
-
   if(data?.error)throw new Error(data.error);
-  if(data?.banned){
-   message.textContent=data.message||tr("banned");
-   showBannedPage(data.reason||data.ban_reason||data.message);return;
-  }
-  if(data?.rejected){
-   message.textContent=data.message||tr("rejected");
-   await refreshMyProfile();return;
-  }
+  if(data?.banned){message.textContent=data.message||tr("banned");showBannedPage(data.reason||data.ban_reason||data.message);return}
+  if(data?.rejected){message.textContent=data.message||tr("rejected");await refreshMyProfile();return}
   message.textContent=data?.status==="pending"?tr("pending"):(data?.message||tr("published"));
+  e.target.reset();await refreshMyProfile();await loadLinks();
+ }catch(error){console.error("Error al enviar:",error);message.textContent=tr("sendError")+" "+(error.message||tr("unknownError"))}
+ finally{submitButton.disabled=false}
+});
+
+/* NUEVA FUNCIÓN: ENVIAR IDEAS */
+document.getElementById("ideaForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const button=document.getElementById("ideaSubmit");
+ const message=document.getElementById("ideaMessage");
+ const ideaType=document.getElementById("ideaType").value;
+ const ideaText=document.getElementById("ideaText").value.trim();
+
+ if(!currentUser||!currentProfile){message.textContent=tr("firstProfile");showProfileGate();return}
+ if(!ideaText){message.textContent=tr("ideaEmpty");return}
+ if(!ideaType){message.textContent=tr("ideaSelect");return}
+
+ button.disabled=true;
+ message.textContent=language==="es"?"Enviando tu idea...":"Sending your idea...";
+ try{
+  const {error}=await db.from("link_feedback").insert({
+   user_id:currentUser.id,
+   idea_type:ideaType,
+   message:ideaText
+  });
+  if(error)throw error;
+  message.textContent=tr("ideaSuccess");
   e.target.reset();
-  await refreshMyProfile();
-  await loadLinks();
  }catch(error){
-  console.error("Error al enviar:",error);
-  message.textContent=tr("sendError")+" "+(error.message||tr("unknownError"));
- }finally{submitButton.disabled=false}
+  console.error("Error al enviar idea:",error);
+  message.textContent=tr("ideaError")+" "+(error.message||"");
+ }finally{
+  button.disabled=false;
+ }
 });
 
 async function openRanking(){
  document.getElementById("rankingModal").style.display="flex";
- const list=document.getElementById("rankingList");
- list.textContent=tr("rankingLoading");
-
- const {data,error}=await db.from("profiles")
-  .select("display_name,submitted_count,created_at")
-  .order("submitted_count",{ascending:false})
-  .order("created_at",{ascending:true}).limit(50);
-
+ const list=document.getElementById("rankingList");list.textContent=tr("rankingLoading");
+ const {data,error}=await db.from("profiles").select("display_name,submitted_count,created_at")
+  .order("submitted_count",{ascending:false}).order("created_at",{ascending:true}).limit(50);
  if(error){list.textContent=tr("rankingError");console.error(error);return}
  list.innerHTML="";
  if(!data||!data.length){list.textContent=tr("noProfiles");return}
-
  data.forEach((person,index)=>{
-  const item=document.createElement("li");
-  const name=document.createElement("span");name.className="rank-name";
-  name.textContent=(index+1)+". "+person.display_name;
-  const count=document.createElement("span");count.className="rank-number";
-  count.textContent=(person.submitted_count||0)+" "+tr("links");
+  const item=document.createElement("li"),name=document.createElement("span"),count=document.createElement("span");
+  name.className="rank-name";name.textContent=(index+1)+". "+person.display_name;
+  count.className="rank-number";count.textContent=(person.submitted_count||0)+" "+tr("links");
   item.append(name,count);list.appendChild(item);
  });
 }
-
 function closeRanking(){document.getElementById("rankingModal").style.display="none"}
-
-document.getElementById("rankingModal").addEventListener("click",e=>{
- if(e.target.id==="rankingModal")closeRanking();
-});
-document.getElementById("profileEditor").addEventListener("click",e=>{
- if(e.target.id==="profileEditor")closeProfile();
-});
+document.getElementById("rankingModal").addEventListener("click",e=>{if(e.target.id==="rankingModal")closeRanking()});
+document.getElementById("profileEditor").addEventListener("click",e=>{if(e.target.id==="profileEditor")closeProfile()});
 
 updateLanguage();
 startApp();
