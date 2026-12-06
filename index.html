@@ -403,8 +403,10 @@ async function refreshMyProfile(){
  }
 }
 
+/* ENVÍO CORREGIDO */
 document.getElementById("form").addEventListener("submit",async e=>{
  e.preventDefault();
+
  const message=document.getElementById("message");
  const submitButton=document.getElementById("submitButton");
 
@@ -434,43 +436,98 @@ document.getElementById("form").addEventListener("submit",async e=>{
   description:document.getElementById("description").value.trim()
  };
 
- if(!payload.title||!payload.category){
-  message.textContent="Completa el nombre y la categoría.";
+ if(payload.title.length<2||payload.title.length>70){
+  message.textContent="El título debe tener entre 2 y 70 caracteres.";
+  return;
+ }
+
+ if(!payload.category){
+  message.textContent="Selecciona una categoría.";
+  return;
+ }
+
+ if(payload.description.length>160){
+  message.textContent="La descripción es demasiado larga.";
   return;
  }
 
  submitButton.disabled=true;
- message.textContent="Enviando a revisión...";
+ message.textContent="Comprobando sesión...";
 
  try{
+  let {data:sessionData,error:sessionError}=await db.auth.getSession();
+
+  if(sessionError)throw sessionError;
+
+  let session=sessionData.session;
+
+  if(!session){
+   const {data,error}=await db.auth.signInAnonymously();
+   if(error)throw error;
+   session=data.session;
+  }
+
+  if(
+   session.expires_at &&
+   session.expires_at*1000<Date.now()+30000
+  ){
+   const {data,error}=await db.auth.refreshSession();
+   if(error)throw error;
+   session=data.session;
+  }
+
+  if(!session?.access_token){
+   throw new Error("No se pudo obtener el token de sesión.");
+  }
+
+  if(session.user.id!==currentUser.id){
+   throw new Error("La sesión no coincide con tu perfil. Recarga la página.");
+  }
+
+  message.textContent="Enviando enlace a revisión...";
+
   const {data,error}=await db.functions.invoke("submit-link",{
-   body:payload
+   body:payload,
+   headers:{
+    Authorization:`Bearer ${session.access_token}`,
+    apikey:SUPABASE_KEY
+   }
   });
 
   if(error){
-   console.error(error);
-   message.textContent="No se pudo enviar: "+(error.message||"Error de conexión con la función.");
-   return;
+   console.error("Error de submit-link:",error);
+   throw new Error(error.message||"No se pudo conectar con el moderador.");
+  }
+
+  if(data?.error){
+   throw new Error(data.error);
   }
 
   if(data?.banned){
-   message.textContent="Esta cuenta está bloqueada.";
-   showBannedPage(data.reason||data.ban_reason);
+   message.textContent=data.message||"Esta cuenta está bloqueada.";
+   showBannedPage(data.reason||data.ban_reason||data.message);
    return;
   }
 
-  if(data?.review||data?.status==="pending"){
+  if(data?.rejected){
+   message.textContent=data.message||"El enlace fue rechazado.";
+   await refreshMyProfile();
+   return;
+  }
+
+  if(data?.status==="pending"){
    message.textContent="Enlace recibido. Quedó pendiente de revisión.";
   }else{
-   message.textContent=data?.message||"¡Enlace recibido correctamente!";
+   message.textContent=data?.message||"¡Enlace publicado correctamente!";
   }
 
   e.target.reset();
   await refreshMyProfile();
+  await loadLinks();
 
  }catch(error){
-  console.error(error);
-  message.textContent="Ocurrió un error al enviar. Revisa la función e inténtalo otra vez.";
+  console.error("Error al enviar:",error);
+  message.textContent="No se pudo enviar: "+(error.message||"Error desconocido.");
  }finally{
   submitButton.disabled=false;
  }
