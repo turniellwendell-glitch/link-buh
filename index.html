@@ -15,25 +15,8 @@ body::before{content:"";position:fixed;inset:-30%;z-index:0;pointer-events:none;
 @keyframes bg{to{transform:translate(3%,2%) scale(1.08)}}
 header,main,footer{position:relative;z-index:1}
 header{padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #493166;background:#0a051ecc;backdrop-filter:blur(12px)}
-
-.logo{
- display:flex;
- flex-direction:column;
- gap:4px;
- font-size:25px;
- font-weight:bold;
- color:#c084fc;
- text-shadow:0 0 18px #a855f799;
-}
-
-.owner{
- font-size:11px;
- font-weight:normal;
- letter-spacing:2px;
- color:#a78bfa;
- text-shadow:none;
-}
-
+.logo{display:flex;flex-direction:column;gap:4px;font-size:25px;font-weight:bold;color:#c084fc;text-shadow:0 0 18px #a855f799}
+.owner{font-size:11px;font-weight:normal;letter-spacing:2px;color:#a78bfa;text-shadow:none}
 .header-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 main{max-width:1050px;margin:55px auto;padding:20px}
 h1{font-size:42px;margin-bottom:10px}
@@ -56,6 +39,12 @@ button:disabled{opacity:.6;cursor:wait;transform:none}
 .card a{color:#d8b4fe;text-decoration:none}
 .panel{margin-top:35px}
 .small{font-size:13px;color:#aaa0bd}
+
+.status-badge{display:inline-block;margin-top:12px;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:bold;border:1px solid}
+.status-working{color:#86efac;background:#14532d33;border-color:#22c55e66}
+.status-down{color:#fca5a5;background:#7f1d1d33;border-color:#ef444466}
+.status-unknown{color:#cbd5e1;background:#33415544;border-color:#94a3b866}
+
 #message{margin-top:12px;color:#d8b4fe;overflow-wrap:anywhere}
 footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f726}
 #profileGate,#rankingModal{display:none;position:fixed;inset:0;z-index:20;background:#05020deF;align-items:center;justify-content:center;padding:18px}
@@ -73,13 +62,11 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
 </head>
 
 <body>
-
 <header>
  <div class="logo">
   ✦ LINK HUB
   <span class="owner">OWNER: UNKNOWN</span>
  </div>
-
  <div class="header-right">
   <span class="small" id="community">DIRECTORIO COMUNITARIO</span>
   <button id="rankingButton" onclick="openRanking()">🏆 Ranking</button>
@@ -128,7 +115,6 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
    <input id="description" placeholder="Descripción (opcional)" maxlength="160">
    <button type="submit" id="submitButton">Enviar enlace</button>
   </form>
-
   <div id="message" role="status" aria-live="polite"></div>
  </section>
 </main>
@@ -173,6 +159,9 @@ const translations = {
   available:"Enlaces disponibles",
   empty:"Todavía no hay enlaces publicados.",
   visit:"Visitar página ↗",
+  working:"● FUNCIONANDO",
+  notWorking:"● NO FUNCIONA",
+  unknown:"● ESTADO DESCONOCIDO",
   formHeading:"＋ Enviar un enlace",
   review:"Los envíos se revisan automáticamente y algunos pueden quedar pendientes.",
   title:"Nombre de la página",
@@ -194,6 +183,9 @@ const translations = {
   available:"Available links",
   empty:"There are no published links yet.",
   visit:"Visit website ↗",
+  working:"● WORKING",
+  notWorking:"● NOT WORKING",
+  unknown:"● STATUS UNKNOWN",
   formHeading:"＋ Submit a link",
   review:"Submissions are checked automatically; some may remain pending.",
   title:"Website name",
@@ -213,7 +205,9 @@ const translations = {
 let language = localStorage.getItem("linkhub-language") ||
  (navigator.language.toLowerCase().startsWith("es") ? "es" : "en");
 
-function tr(key){return translations[language][key] || key;}
+function tr(key){
+ return translations[language][key] || key;
+}
 
 function updateLanguage(){
  document.documentElement.lang=language;
@@ -359,11 +353,14 @@ function filter(category,button){
 
 function render(){
  const term=document.getElementById("search").value.toLowerCase();
+
  const results=allLinks.filter(x=>
   (selected==="Todos" || x.category===selected) &&
-  (x.title.toLowerCase().includes(term) ||
+  (
+   x.title.toLowerCase().includes(term) ||
    x.category.toLowerCase().includes(term) ||
-   (x.description||"").toLowerCase().includes(term))
+   (x.description||"").toLowerCase().includes(term)
+  )
  );
 
  const area=document.getElementById("links");
@@ -394,14 +391,29 @@ function render(){
   link.rel="noopener noreferrer";
   link.textContent=tr("visit");
 
-  card.append(title,category,desc,link);
+  // Estado guardado en Supabase
+  const status=document.createElement("div");
+  status.className="status-badge";
+
+  if(x.is_working===true){
+   status.classList.add("status-working");
+   status.textContent=tr("working");
+  }else if(x.is_working===false){
+   status.classList.add("status-down");
+   status.textContent=tr("notWorking");
+  }else{
+   status.classList.add("status-unknown");
+   status.textContent=tr("unknown");
+  }
+
+  card.append(title,category,desc,link,status);
   area.appendChild(card);
  });
 }
 
 async function loadLinks(){
  const {data,error}=await db.from("links")
-  .select("id,title,url,category,description")
+  .select("id,title,url,category,description,is_working")
   .eq("status","approved")
   .order("created_at",{ascending:false});
 
@@ -431,7 +443,7 @@ async function refreshMyProfile(){
  }
 }
 
-/* ENVÍO CORREGIDO */
+/* ENVÍO DE ENLACES */
 document.getElementById("form").addEventListener("submit",async e=>{
  e.preventDefault();
 
@@ -484,7 +496,6 @@ document.getElementById("form").addEventListener("submit",async e=>{
 
  try{
   let {data:sessionData,error:sessionError}=await db.auth.getSession();
-
   if(sessionError)throw sessionError;
 
   let session=sessionData.session;
@@ -521,7 +532,6 @@ document.getElementById("form").addEventListener("submit",async e=>{
 
   if(error){
    console.error("Error completo de Supabase:",error);
-
    let detail=error.message||"Error al conectar con el moderador.";
 
    try{
@@ -539,9 +549,7 @@ document.getElementById("form").addEventListener("submit",async e=>{
    throw new Error(detail);
   }
 
-  if(data?.error){
-   throw new Error(data.error);
-  }
+  if(data?.error)throw new Error(data.error);
 
   if(data?.banned){
    message.textContent=data.message||"Esta cuenta está bloqueada.";
