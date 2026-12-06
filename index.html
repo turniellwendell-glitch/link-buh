@@ -355,6 +355,7 @@ function render(){
  const term=document.getElementById("search").value.toLowerCase();
 
  const results=allLinks.filter(x=>
+  x.is_hidden !== true &&
   (selected==="Todos" || x.category===selected) &&
   (
    x.title.toLowerCase().includes(term) ||
@@ -391,7 +392,6 @@ function render(){
   link.rel="noopener noreferrer";
   link.textContent=tr("visit");
 
-  // Estado guardado en Supabase
   const status=document.createElement("div");
   status.className="status-badge";
 
@@ -411,10 +411,12 @@ function render(){
  });
 }
 
+/* CARGAR SOLO ENLACES APROBADOS Y NO OCULTOS */
 async function loadLinks(){
  const {data,error}=await db.from("links")
-  .select("id,title,url,category,description,is_working")
+  .select("id,title,url,category,description,is_working,is_hidden")
   .eq("status","approved")
+  .eq("is_hidden",false)
   .order("created_at",{ascending:false});
 
  if(error){
