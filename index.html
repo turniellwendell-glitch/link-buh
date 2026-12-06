@@ -255,6 +255,11 @@ likes:"Me gusta",profileError:"No se pudo actualizar el perfil.",
 invalidAvatar:"La imagen debe usar una dirección HTTPS válida.",visitError:"No se pudo guardar la visita.",
 ideaHeading:"💡 Tengo una idea",ideaDescription:"¿Qué te gustaría mejorar o agregar a LINK HUB? ¡Cuéntanos!",
 ideaPlaceholder:"Escribe tu idea aquí...",ideaSelect:"Selecciona el tipo de idea",
+ideaOptionCategory:"➕ Agregar una categoría",
+ideaOptionFeature:"⚙️ Crear una nueva función",
+ideaOptionDesign:"🎨 Cambiar el diseño",
+ideaOptionSection:"📂 Proponer una nueva sección",
+ideaOptionOther:"💭 Otra idea",
 ideaSubmit:"Enviar mi idea",ideaSuccess:"¡Tu idea fue enviada! Gracias por ayudar a mejorar LINK HUB.",
 ideaError:"No se pudo enviar tu idea. Inténtalo de nuevo.",ideaEmpty:"Escribe tu idea antes de enviarla.",
 adminTitle:"🛡️ Panel de administrador",adminDescription:"Revisa las ideas enviadas por los usuarios y actualiza su estado.",
@@ -302,6 +307,11 @@ likes:"Likes",profileError:"Could not update the profile.",
 invalidAvatar:"The image must use a valid HTTPS address.",visitError:"Could not save the visit.",
 ideaHeading:"💡 I have an idea",ideaDescription:"What would you like to improve or add to LINK HUB? Tell us!",
 ideaPlaceholder:"Write your idea here...",ideaSelect:"Select the idea type",
+ideaOptionCategory:"➕ Add a category",
+ideaOptionFeature:"⚙️ Create a new feature",
+ideaOptionDesign:"🎨 Change the design",
+ideaOptionSection:"📂 Suggest a new section",
+ideaOptionOther:"💭 Other idea",
 ideaSubmit:"Send my idea",ideaSuccess:"Your idea was sent! Thanks for helping improve LINK HUB.",
 ideaError:"Could not send your idea. Please try again.",ideaEmpty:"Write your idea before sending it.",
 adminTitle:"🛡️ Admin panel",adminDescription:"Review ideas submitted by users and update their status.",
@@ -350,7 +360,24 @@ function updateLanguage(){
  document.querySelector('[data-category="Otros"]').textContent=tr("other");
  document.getElementById("editName").placeholder=tr("nameInput");
  document.getElementById("editBio").placeholder=tr("bioInput");
- document.getElementById("ideaType").options[0].textContent=tr("ideaSelect");
+
+ const ideaOptions={
+  "Nueva categoría":"ideaOptionCategory",
+  "Nueva función":"ideaOptionFeature",
+  "Cambio de diseño":"ideaOptionDesign",
+  "Nueva sección":"ideaOptionSection",
+  "Otra idea":"ideaOptionOther"
+ };
+
+ const ideaSelect=document.getElementById("ideaType");
+ ideaSelect.options[0].textContent=tr("ideaSelect");
+
+ Array.from(ideaSelect.options).forEach(option=>{
+  if(ideaOptions[option.value]){
+   option.textContent=tr(ideaOptions[option.value]);
+  }
+ });
+
  document.getElementById("ideaText").placeholder=tr("ideaPlaceholder");
 
  render();
