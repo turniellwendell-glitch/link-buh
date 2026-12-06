@@ -62,11 +62,15 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
 .history-item{padding:13px;margin:10px 0;background:#211331;border:1px solid #493166;border-radius:9px;overflow-wrap:anywhere}
 .history-item a{color:#d8b4fe}
 #myBio{margin:5px 0}
+.admin-idea{padding:17px;margin:13px 0;background:#211331;border:1px solid #7e22ce;border-radius:10px;overflow-wrap:anywhere}
+.admin-idea p{line-height:1.5}
+.admin-idea select{margin-top:10px}
 @media(max-width:600px){main{margin:25px auto;padding:16px}h1{font-size:32px}header{padding:16px 5%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+
 <header>
  <div class="logo">✦ LINK HUB<span class="owner">OWNER: UNKNOWN</span></div>
  <div class="header-right">
@@ -96,6 +100,7 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
  </section>
 
  <input id="search" placeholder="🔎 Buscar enlaces..." oninput="render()">
+
  <div class="categories">
   <button class="active" data-category="Todos" onclick="filter('Todos',this)">Todos</button>
   <button data-category="GN-Math" onclick="filter('GN-Math',this)">GN-Math</button>
@@ -132,7 +137,6 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
   <div id="message" role="status" aria-live="polite"></div>
  </section>
 
- <!-- NUEVA SECCIÓN: TENGO UNA IDEA -->
  <section class="panel">
   <h2 id="ideaHeading">💡 Tengo una idea</h2>
   <p class="small" id="ideaDescription">¿Qué te gustaría mejorar o agregar a LINK HUB? ¡Cuéntanos!</p>
@@ -150,6 +154,15 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
   </form>
   <div id="ideaMessage" role="status" aria-live="polite"></div>
  </section>
+
+ <!-- PANEL DE ADMINISTRADOR -->
+ <section class="panel" id="adminPanel" style="display:none">
+  <h2>🛡️ Panel de administrador</h2>
+  <p class="small">Revisa las ideas enviadas por los usuarios y actualiza su estado.</p>
+  <button onclick="loadAdminIdeas()">🔄 Actualizar ideas</button>
+  <div id="adminIdeas"><p class="small">Cargando...</p></div>
+ </section>
+
 </main>
 
 <footer id="footerText">LINK HUB · Directorio comunitario</footer>
@@ -291,6 +304,7 @@ const translations={
 
 let language=localStorage.getItem("linkhub-language")||
  (navigator.language.toLowerCase().startsWith("es")?"es":"en");
+
 function tr(key){return translations[language][key]||key}
 
 function updateLanguage(){
@@ -306,7 +320,7 @@ function updateLanguage(){
  createProfile:"createProfileButton",editProfile:"editProfileButton",history:"historyButton",
  editTitle:"editProfileTitle",nameLabel:"editNameLabel",avatarLabel:"editAvatarLabel",
  bioLabel:"editBioLabel",save:"saveProfileButton",cancel:"cancelProfileButton",
- historyTitle:"historyTitle",closeHistory:"closeHistoryButton",
+ historyTitle:"historyTitle",close:"closeHistoryButton",
  ideaHeading:"ideaHeading",ideaDescription:"ideaDescription",ideaSubmit:"ideaSubmit"
  };
  for(const [key,id] of Object.entries(ids)){
@@ -324,73 +338,227 @@ function updateLanguage(){
  document.getElementById("ideaText").placeholder=tr("ideaPlaceholder");
  render();
 }
-function toggleLanguage(){language=language==="es"?"en":"es";localStorage.setItem("linkhub-language",language);updateLanguage()}
+
+function toggleLanguage(){
+ language=language==="es"?"en":"es";
+ localStorage.setItem("linkhub-language",language);
+ updateLanguage();
+}
+
 function showProfileGate(){
  document.getElementById("profileGate").style.display="flex";
  document.getElementById("languageStep").style.display="block";
  document.getElementById("nameStep").style.display="none";
  document.getElementById("profileStatus").textContent="";
 }
+
 function chooseLanguage(value){
- language=value;localStorage.setItem("linkhub-language",language);updateLanguage();
+ language=value;
+ localStorage.setItem("linkhub-language",language);
+ updateLanguage();
  document.getElementById("languageStep").style.display="none";
  document.getElementById("nameStep").style.display="block";
  document.getElementById("profileStatus").textContent="";
  document.getElementById("newProfileName").focus();
 }
+
 function showBannedPage(reason){
  const wrapper=document.createElement("div");
  wrapper.style.cssText="min-height:100vh;background:#080510;color:white;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;font-family:Arial";
  const box=document.createElement("div"),h=document.createElement("h1"),p=document.createElement("p"),r=document.createElement("p");
- h.style.color="#c084fc";h.textContent=tr("blockedTitle");p.textContent=tr("blockedText");
- r.textContent=tr("reason")+" "+String(reason||"");box.append(h,p,r);wrapper.appendChild(box);document.body.replaceChildren(wrapper);
+ h.style.color="#c084fc";
+ h.textContent=tr("blockedTitle");
+ p.textContent=tr("blockedText");
+ r.textContent=tr("reason")+" "+String(reason||"");
+ box.append(h,p,r);
+ wrapper.appendChild(box);
+ document.body.replaceChildren(wrapper);
 }
 
 async function startApp(){
  try{
-  let {data:{session},error}=await db.auth.getSession();if(error)throw error;
-  if(!session){const result=await db.auth.signInAnonymously();if(result.error)throw result.error;session=result.data.session}
+  let {data:{session},error}=await db.auth.getSession();
+  if(error)throw error;
+  if(!session){
+   const result=await db.auth.signInAnonymously();
+   if(result.error)throw result.error;
+   session=result.data.session;
+  }
   currentUser=session.user;
+
   const {data:profile,error:profileError}=await db.from("profiles")
    .select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio")
    .eq("id",currentUser.id).maybeSingle();
+
   if(profileError)throw profileError;
   if(profile?.banned){showBannedPage(profile.ban_reason);return}
   if(!profile){showProfileGate();return}
-  currentProfile=profile;enterSite();
+
+  currentProfile=profile;
+  enterSite();
  }catch(error){
-  console.error(error);showProfileGate();
+  console.error(error);
+  showProfileGate();
   document.getElementById("languageStep").style.display="none";
   document.getElementById("nameStep").style.display="block";
   document.getElementById("profileStatus").textContent=tr("connectionError");
  }
 }
+
 async function createProfile(){
- const button=document.getElementById("createProfileButton"),status=document.getElementById("profileStatus");
+ const button=document.getElementById("createProfileButton");
+ const status=document.getElementById("profileStatus");
  const name=document.getElementById("newProfileName").value.trim();
+
  if(name.length<3||name.length>20){status.textContent=tr("nameLength");return}
  if(!/^[a-zA-Z0-9_áéíóúÁÉÍÓÚñÑ -]+$/.test(name)){status.textContent=tr("nameCharacters");return}
- button.disabled=true;status.textContent=tr("saving");
+
+ button.disabled=true;
+ status.textContent=tr("saving");
+
  try{
-  const {data,error}=await db.from("profiles").insert([{id:currentUser.id,display_name:name,submitted_count:0}])
-   .select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio").single();
-  if(error){status.textContent=error.code==="23505"?tr("duplicateName"):tr("saveError");return}
+  const {data,error}=await db.from("profiles")
+   .insert([{id:currentUser.id,display_name:name,submitted_count:0}])
+   .select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio")
+   .single();
+
+  if(error){
+   status.textContent=error.code==="23505"?tr("duplicateName"):tr("saveError");
+   return;
+  }
+
   if(data.banned){showBannedPage(data.ban_reason);return}
-  currentProfile=data;document.getElementById("profileGate").style.display="none";enterSite();
- }catch(error){console.error(error);status.textContent=tr("saveError")}
- finally{button.disabled=false}
+  currentProfile=data;
+  document.getElementById("profileGate").style.display="none";
+  enterSite();
+ }catch(error){
+  console.error(error);
+  status.textContent=tr("saveError");
+ }finally{
+  button.disabled=false;
+ }
 }
+
+/* COMPROBAR SI EL USUARIO ES ADMINISTRADOR */
+async function checkAdmin(){
+ const panel=document.getElementById("adminPanel");
+
+ try{
+  const {data,error}=await db.rpc("is_linkhub_admin");
+  if(error)throw error;
+
+  if(data===true){
+   panel.style.display="block";
+   await loadAdminIdeas();
+  }else{
+   panel.style.display="none";
+  }
+ }catch(error){
+  console.error("Error comprobando administrador:",error);
+  panel.style.display="none";
+ }
+}
+
+/* CARGAR IDEAS PARA EL ADMINISTRADOR */
+async function loadAdminIdeas(){
+ const area=document.getElementById("adminIdeas");
+ area.textContent="Cargando ideas...";
+
+ const {data,error}=await db.from("link_feedback")
+  .select("id,user_id,idea_type,message,status,created_at")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  console.error("Error cargando ideas:",error);
+  area.textContent="No se pudieron cargar las ideas.";
+  return;
+ }
+
+ area.innerHTML="";
+
+ if(!data||data.length===0){
+  area.textContent="Todavía no hay ideas.";
+  return;
+ }
+
+ const userIds=[...new Set(data.map(idea=>idea.user_id))];
+ const {data:profiles,error:profileError}=await db.from("profiles")
+  .select("id,display_name")
+  .in("id",userIds);
+
+ if(profileError)console.error("Error cargando perfiles:",profileError);
+
+ const names={};
+ (profiles||[]).forEach(profile=>{names[profile.id]=profile.display_name});
+
+ data.forEach(idea=>{
+  const card=document.createElement("div");
+  card.className="admin-idea";
+
+  const title=document.createElement("h3");
+  title.textContent="💡 "+idea.idea_type;
+
+  const author=document.createElement("p");
+  author.textContent="Usuario: "+(names[idea.user_id]||"Desconocido");
+
+  const message=document.createElement("p");
+  message.textContent=idea.message;
+
+  const date=document.createElement("p");
+  date.className="small";
+  date.textContent="Fecha: "+new Date(idea.created_at).toLocaleString();
+
+  const status=document.createElement("select");
+  ["Pendiente","En proceso","Completado"].forEach(value=>{
+   const option=document.createElement("option");
+   option.value=value;
+   option.textContent=value;
+   status.appendChild(option);
+  });
+  status.value=idea.status||"Pendiente";
+
+  const save=document.createElement("button");
+  save.textContent="Guardar estado";
+  save.style.marginTop="10px";
+
+  save.addEventListener("click",async()=>{
+   save.disabled=true;
+
+   const {error:updateError}=await db.from("link_feedback")
+    .update({status:status.value})
+    .eq("id",idea.id);
+
+   save.disabled=false;
+
+   if(updateError){
+    console.error("Error actualizando idea:",updateError);
+    alert("No se pudo actualizar el estado.");
+    return;
+   }
+
+   alert("Estado actualizado correctamente.");
+   await loadAdminIdeas();
+  });
+
+  card.append(title,author,message,date,status,save);
+  area.appendChild(card);
+ });
+}
+
 function enterSite(){
  document.getElementById("profileGate").style.display="none";
- updateProfileDisplay();document.getElementById("myCount").textContent=currentProfile.submitted_count||0;
- console.log("LINK HUB - MI ID DE USUARIO:",currentUser.id);
+ updateProfileDisplay();
+ document.getElementById("myCount").textContent=currentProfile.submitted_count||0;
  loadLinks();
+ checkAdmin();
 }
+
 function updateProfileDisplay(){
  document.getElementById("myName").textContent=currentProfile.display_name||"";
  document.getElementById("myBio").textContent=currentProfile.bio||"";
  document.getElementById("myAvatar").src=currentProfile.avatar_url||"https://placehold.co/80x80/211331/ffffff?text=User";
 }
+
 function openProfile(){
  if(!currentProfile)return;
  document.getElementById("editName").value=currentProfile.display_name||"";
@@ -399,167 +567,449 @@ function openProfile(){
  document.getElementById("editProfileStatus").textContent="";
  document.getElementById("profileEditor").style.display="flex";
 }
-function closeProfile(){document.getElementById("profileEditor").style.display="none"}
+
+function closeProfile(){
+ document.getElementById("profileEditor").style.display="none";
+}
+
 async function saveProfile(){
  const status=document.getElementById("editProfileStatus");
- const name=document.getElementById("editName").value.trim(),avatar=document.getElementById("editAvatar").value.trim(),bio=document.getElementById("editBio").value.trim();
+ const name=document.getElementById("editName").value.trim();
+ const avatar=document.getElementById("editAvatar").value.trim();
+ const bio=document.getElementById("editBio").value.trim();
+
  if(name.length<3||name.length>20){status.textContent=tr("nameLength");return}
  if(!/^[a-zA-Z0-9_áéíóúÁÉÍÓÚñÑ -]+$/.test(name)){status.textContent=tr("nameCharacters");return}
- if(avatar){try{if(new URL(avatar).protocol!=="https:")throw new Error()}catch{status.textContent=tr("invalidAvatar");return}}
- const button=document.getElementById("saveProfileButton");button.disabled=true;
+
+ if(avatar){
+  try{
+   if(new URL(avatar).protocol!=="https:")throw new Error();
+  }catch{
+   status.textContent=tr("invalidAvatar");
+   return;
+  }
+ }
+
+ const button=document.getElementById("saveProfileButton");
+ button.disabled=true;
+
  try{
-  const {data,error}=await db.from("profiles").update({display_name:name,avatar_url:avatar||null,bio})
-   .eq("id",currentUser.id).select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio").single();
-  if(error){status.textContent=error.code==="23505"?tr("duplicateName"):tr("profileError");return}
-  currentProfile=data;updateProfileDisplay();closeProfile();
- }catch(error){console.error(error);status.textContent=tr("profileError")}
- finally{button.disabled=false}
+  const {data,error}=await db.from("profiles")
+   .update({display_name:name,avatar_url:avatar||null,bio})
+   .eq("id",currentUser.id)
+   .select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio")
+   .single();
+
+  if(error){
+   status.textContent=error.code==="23505"?tr("duplicateName"):tr("profileError");
+   return;
+  }
+
+  currentProfile=data;
+  updateProfileDisplay();
+  closeProfile();
+ }catch(error){
+  console.error(error);
+  status.textContent=tr("profileError");
+ }finally{
+  button.disabled=false;
+ }
 }
+
 function filter(category,button){
- selected=category;document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");render();
-}
-async function loadLikeData(){
- if(!currentUser)return;
- const ids=allLinks.map(x=>x.id);likedLinkIds=new Set();likeCounts={};
- if(!ids.length){render();return}
- const {data,error}=await db.from("link_likes").select("link_id,user_id").in("link_id",ids);
- if(error){console.error("Likes:",error);render();return}
- (data||[]).forEach(row=>{likeCounts[row.link_id]=(likeCounts[row.link_id]||0)+1;if(row.user_id===currentUser.id)likedLinkIds.add(row.link_id)});
+ selected=category;
+ document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
  render();
 }
+
+async function loadLikeData(){
+ if(!currentUser)return;
+
+ const ids=allLinks.map(x=>x.id);
+ likedLinkIds=new Set();
+ likeCounts={};
+
+ if(!ids.length){render();return}
+
+ const {data,error}=await db.from("link_likes")
+  .select("link_id,user_id")
+  .in("link_id",ids);
+
+ if(error){
+  console.error("Likes:",error);
+  render();
+  return;
+ }
+
+ (data||[]).forEach(row=>{
+  likeCounts[row.link_id]=(likeCounts[row.link_id]||0)+1;
+  if(row.user_id===currentUser.id)likedLinkIds.add(row.link_id);
+ });
+
+ render();
+}
+
 async function toggleLike(linkId,button){
- if(!currentUser)return;button.disabled=true;const alreadyLiked=likedLinkIds.has(linkId);
+ if(!currentUser)return;
+ button.disabled=true;
+ const alreadyLiked=likedLinkIds.has(linkId);
+
  try{
   if(alreadyLiked){
-   const {error}=await db.from("link_likes").delete().eq("user_id",currentUser.id).eq("link_id",linkId);
-   if(error)throw error;likedLinkIds.delete(linkId);likeCounts[linkId]=Math.max(0,(likeCounts[linkId]||1)-1);
+   const {error}=await db.from("link_likes").delete()
+    .eq("user_id",currentUser.id).eq("link_id",linkId);
+   if(error)throw error;
+
+   likedLinkIds.delete(linkId);
+   likeCounts[linkId]=Math.max(0,(likeCounts[linkId]||1)-1);
   }else{
-   const {error}=await db.from("link_likes").insert({user_id:currentUser.id,link_id:linkId});
-   if(error)throw error;likedLinkIds.add(linkId);likeCounts[linkId]=(likeCounts[linkId]||0)+1;
+   const {error}=await db.from("link_likes").insert({
+    user_id:currentUser.id,link_id:linkId
+   });
+   if(error)throw error;
+
+   likedLinkIds.add(linkId);
+   likeCounts[linkId]=(likeCounts[linkId]||0)+1;
   }
   render();
- }catch(error){console.error(error);alert(language==="es"?"No se pudo guardar tu voto.":"Could not save your vote.");button.disabled=false}
+ }catch(error){
+  console.error(error);
+  alert(language==="es"?"No se pudo guardar tu voto.":"Could not save your vote.");
+  button.disabled=false;
+ }
 }
+
 async function recordVisit(linkId){
  if(!currentUser)return;
+
  try{
-  const {error}=await db.from("link_history").upsert({user_id:currentUser.id,link_id:linkId,visited_at:new Date().toISOString()},{onConflict:"user_id,link_id"});
+  const {error}=await db.from("link_history").upsert({
+   user_id:currentUser.id,
+   link_id:linkId,
+   visited_at:new Date().toISOString()
+  },{onConflict:"user_id,link_id"});
+
   if(error)throw error;
- }catch(error){console.error("History:",error)}
+ }catch(error){
+  console.error("History:",error);
+ }
 }
+
 async function openHistory(){
- const panel=document.getElementById("historyPanel"),list=document.getElementById("historyList");
- panel.style.display="block";list.textContent=language==="es"?"Cargando historial...":"Loading history...";
+ const panel=document.getElementById("historyPanel");
+ const list=document.getElementById("historyList");
+
+ panel.style.display="block";
+ list.textContent=language==="es"?"Cargando historial...":"Loading history...";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
- const {data,error}=await db.from("link_history").select("link_id,visited_at,visit_count,links(id,title,url,category)")
-  .eq("user_id",currentUser.id).order("visited_at",{ascending:false}).limit(50);
+
+ const {data,error}=await db.from("link_history")
+  .select("link_id,visited_at,visit_count,links(id,title,url,category)")
+  .eq("user_id",currentUser.id)
+  .order("visited_at",{ascending:false})
+  .limit(50);
+
  list.innerHTML="";
- if(error){list.textContent=tr("historyError");console.error(error);return}
- if(!data||!data.length){list.textContent=tr("historyEmpty");return}
+
+ if(error){
+  list.textContent=tr("historyError");
+  console.error(error);
+  return;
+ }
+
+ if(!data||!data.length){
+  list.textContent=tr("historyEmpty");
+  return;
+ }
+
  data.forEach(row=>{
-  const item=document.createElement("div");item.className="history-item";
-  const title=document.createElement("a");title.href=row.links?.url||"#";title.target="_blank";title.rel="noopener noreferrer";title.textContent=row.links?.title||"Enlace";
-  const details=document.createElement("div");details.className="small";details.textContent=(row.links?.category||"")+" · "+new Date(row.visited_at).toLocaleString();
-  item.append(title,details);list.appendChild(item);
+  const item=document.createElement("div");
+  item.className="history-item";
+
+  const title=document.createElement("a");
+  title.href=row.links?.url||"#";
+  title.target="_blank";
+  title.rel="noopener noreferrer";
+  title.textContent=row.links?.title||"Enlace";
+
+  const details=document.createElement("div");
+  details.className="small";
+  details.textContent=(row.links?.category||"")+" · "+new Date(row.visited_at).toLocaleString();
+
+  item.append(title,details);
+  list.appendChild(item);
  });
 }
-function closeHistory(){document.getElementById("historyPanel").style.display="none"}
+
+function closeHistory(){
+ document.getElementById("historyPanel").style.display="none";
+}
+
 function render(){
  const term=document.getElementById("search").value.toLowerCase();
- const results=allLinks.filter(x=>x.is_hidden!==true&&(selected==="Todos"||x.category===selected)&&
-  (x.title.toLowerCase().includes(term)||x.category.toLowerCase().includes(term)||(x.description||"").toLowerCase().includes(term)));
- const area=document.getElementById("links");area.innerHTML="";
- if(!results.length){area.textContent=tr("empty");return}
+
+ const results=allLinks.filter(x=>
+  x.is_hidden!==true&&
+  (selected==="Todos"||x.category===selected)&&
+  (x.title.toLowerCase().includes(term)||
+   x.category.toLowerCase().includes(term)||
+   (x.description||"").toLowerCase().includes(term))
+ );
+
+ const area=document.getElementById("links");
+ area.innerHTML="";
+
+ if(!results.length){
+  area.textContent=tr("empty");
+  return;
+ }
+
  results.forEach(x=>{
-  const card=document.createElement("div");card.className="card";
-  const title=document.createElement("h3");title.textContent=x.title;
-  const category=document.createElement("span");category.className="small";category.textContent=x.category;
-  const desc=document.createElement("p");desc.textContent=x.description||"";
-  const link=document.createElement("a");link.href=x.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=tr("visit");
+  const card=document.createElement("div");
+  card.className="card";
+
+  const title=document.createElement("h3");
+  title.textContent=x.title;
+
+  const category=document.createElement("span");
+  category.className="small";
+  category.textContent=x.category;
+
+  const desc=document.createElement("p");
+  desc.textContent=x.description||"";
+
+  const link=document.createElement("a");
+  link.href=x.url;
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.textContent=tr("visit");
   link.addEventListener("click",()=>recordVisit(x.id));
-  const status=document.createElement("div");status.className="status-badge";
-  if(x.is_working===true){status.classList.add("status-working");status.textContent=tr("working")}
-  else if(x.is_working===false){status.classList.add("status-down");status.textContent=tr("notWorking")}
-  else{status.classList.add("status-unknown");status.textContent=tr("unknown")}
-  const actions=document.createElement("div");actions.className="card-actions";
-  const like=document.createElement("button"),liked=likedLinkIds.has(x.id);
+
+  const status=document.createElement("div");
+  status.className="status-badge";
+
+  if(x.is_working===true){
+   status.classList.add("status-working");
+   status.textContent=tr("working");
+  }else if(x.is_working===false){
+   status.classList.add("status-down");
+   status.textContent=tr("notWorking");
+  }else{
+   status.classList.add("status-unknown");
+   status.textContent=tr("unknown");
+  }
+
+  const actions=document.createElement("div");
+  actions.className="card-actions";
+
+  const like=document.createElement("button");
+  const liked=likedLinkIds.has(x.id);
   like.className="like-button"+(liked?" liked":"");
   like.textContent=(liked?"❤️ ":"🤍 ")+(liked?tr("unlike"):tr("like"))+" · "+(likeCounts[x.id]||0);
   like.addEventListener("click",()=>toggleLike(x.id,like));
-  actions.appendChild(like);card.append(title,category,desc,link,status,actions);area.appendChild(card);
+
+  actions.appendChild(like);
+  card.append(title,category,desc,link,status,actions);
+  area.appendChild(card);
  });
 }
+
 async function loadLinks(){
- const {data,error}=await db.from("links").select("id,title,url,category,description,is_working,is_hidden")
-  .eq("status","approved").eq("is_hidden",false).order("created_at",{ascending:false});
- if(error){document.getElementById("links").textContent=tr("loadingError");console.error(error);return}
- allLinks=data||[];await loadLikeData();
+ const {data,error}=await db.from("links")
+  .select("id,title,url,category,description,is_working,is_hidden")
+  .eq("status","approved")
+  .eq("is_hidden",false)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  document.getElementById("links").textContent=tr("loadingError");
+  console.error(error);
+  return;
+ }
+
+ allLinks=data||[];
+ await loadLikeData();
 }
+
 async function refreshMyProfile(){
- const {data,error}=await db.from("profiles").select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio")
-  .eq("id",currentUser.id).single();
- if(!error&&data){if(data.banned){showBannedPage(data.ban_reason);return}currentProfile=data;document.getElementById("myCount").textContent=data.submitted_count||0;updateProfileDisplay()}
+ const {data,error}=await db.from("profiles")
+  .select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio")
+  .eq("id",currentUser.id)
+  .single();
+
+ if(!error&&data){
+  if(data.banned){showBannedPage(data.ban_reason);return}
+  currentProfile=data;
+  document.getElementById("myCount").textContent=data.submitted_count||0;
+  updateProfileDisplay();
+ }
 }
 
 /* ENVIAR ENLACES */
 document.getElementById("form").addEventListener("submit",async e=>{
- e.preventDefault();const message=document.getElementById("message"),submitButton=document.getElementById("submitButton");
- if(!currentUser||!currentProfile){message.textContent=tr("firstProfile");showProfileGate();return}
+ e.preventDefault();
+
+ const message=document.getElementById("message");
+ const submitButton=document.getElementById("submitButton");
+
+ if(!currentUser||!currentProfile){
+  message.textContent=tr("firstProfile");
+  showProfileGate();
+  return;
+ }
+
  const url=document.getElementById("url").value.trim();
- try{const parsed=new URL(url);if(parsed.protocol!=="https:"){message.textContent=tr("https");return}}
- catch{message.textContent=tr("validUrl");return}
- const payload={title:document.getElementById("title").value.trim(),url,category:document.getElementById("category").value,description:document.getElementById("description").value.trim()};
- if(payload.title.length<2||payload.title.length>70){message.textContent=tr("titleLength");return}
- if(!payload.category){message.textContent=tr("selectCategory");return}
- if(payload.description.length>160){message.textContent=tr("descriptionLength");return}
- submitButton.disabled=true;message.textContent=tr("checkingSession");
+
  try{
-  let {data:sessionData,error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;
+  const parsed=new URL(url);
+  if(parsed.protocol!=="https:"){
+   message.textContent=tr("https");
+   return;
+  }
+ }catch{
+  message.textContent=tr("validUrl");
+  return;
+ }
+
+ const payload={
+  title:document.getElementById("title").value.trim(),
+  url,
+  category:document.getElementById("category").value,
+  description:document.getElementById("description").value.trim()
+ };
+
+ if(payload.title.length<2||payload.title.length>70){
+  message.textContent=tr("titleLength");
+  return;
+ }
+ if(!payload.category){
+  message.textContent=tr("selectCategory");
+  return;
+ }
+ if(payload.description.length>160){
+  message.textContent=tr("descriptionLength");
+  return;
+ }
+
+ submitButton.disabled=true;
+ message.textContent=tr("checkingSession");
+
+ try{
+  let {data:sessionData,error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+
   let session=sessionData.session;
-  if(!session){const result=await db.auth.signInAnonymously();if(result.error)throw result.error;session=result.data.session}
-  if(session.expires_at&&session.expires_at*1000<Date.now()+30000){const result=await db.auth.refreshSession();if(result.error)throw result.error;session=result.data.session}
+
+  if(!session){
+   const result=await db.auth.signInAnonymously();
+   if(result.error)throw result.error;
+   session=result.data.session;
+  }
+
+  if(session.expires_at&&session.expires_at*1000<Date.now()+30000){
+   const result=await db.auth.refreshSession();
+   if(result.error)throw result.error;
+   session=result.data.session;
+  }
+
   if(!session?.access_token)throw new Error(tr("tokenError"));
   if(session.user.id!==currentUser.id)throw new Error(tr("sessionMismatch"));
+
   message.textContent=tr("sendingReview");
-  const {data,error}=await db.functions.invoke("submit-link",{body:payload,headers:{Authorization:`Bearer ${session.access_token}`,apikey:SUPABASE_KEY}});
+
+  const {data,error}=await db.functions.invoke("submit-link",{
+   body:payload,
+   headers:{
+    Authorization:`Bearer ${session.access_token}`,
+    apikey:SUPABASE_KEY
+   }
+  });
+
   if(error){
-   console.error("Error completo de Supabase:",error);let detail=error.message||tr("moderatorError");
-   try{if(error.context){const response=error.context.clone(),responseBody=await response.text();if(responseBody)detail+=" | "+responseBody}}catch(readError){console.error(readError)}
+   console.error("Error completo de Supabase:",error);
+   let detail=error.message||tr("moderatorError");
+
+   try{
+    if(error.context){
+     const response=error.context.clone();
+     const responseBody=await response.text();
+     if(responseBody)detail+=" | "+responseBody;
+    }
+   }catch(readError){
+    console.error(readError);
+   }
+
    throw new Error(detail);
   }
+
   if(data?.error)throw new Error(data.error);
-  if(data?.banned){message.textContent=data.message||tr("banned");showBannedPage(data.reason||data.ban_reason||data.message);return}
-  if(data?.rejected){message.textContent=data.message||tr("rejected");await refreshMyProfile();return}
+
+  if(data?.banned){
+   message.textContent=data.message||tr("banned");
+   showBannedPage(data.reason||data.ban_reason||data.message);
+   return;
+  }
+
+  if(data?.rejected){
+   message.textContent=data.message||tr("rejected");
+   await refreshMyProfile();
+   return;
+  }
+
   message.textContent=data?.status==="pending"?tr("pending"):(data?.message||tr("published"));
-  e.target.reset();await refreshMyProfile();await loadLinks();
- }catch(error){console.error("Error al enviar:",error);message.textContent=tr("sendError")+" "+(error.message||tr("unknownError"))}
- finally{submitButton.disabled=false}
+  e.target.reset();
+  await refreshMyProfile();
+  await loadLinks();
+
+ }catch(error){
+  console.error("Error al enviar:",error);
+  message.textContent=tr("sendError")+" "+(error.message||tr("unknownError"));
+ }finally{
+  submitButton.disabled=false;
+ }
 });
 
-/* NUEVA FUNCIÓN: ENVIAR IDEAS */
+/* ENVIAR IDEAS */
 document.getElementById("ideaForm").addEventListener("submit",async e=>{
  e.preventDefault();
+
  const button=document.getElementById("ideaSubmit");
  const message=document.getElementById("ideaMessage");
  const ideaType=document.getElementById("ideaType").value;
  const ideaText=document.getElementById("ideaText").value.trim();
 
- if(!currentUser||!currentProfile){message.textContent=tr("firstProfile");showProfileGate();return}
- if(!ideaText){message.textContent=tr("ideaEmpty");return}
- if(!ideaType){message.textContent=tr("ideaSelect");return}
+ if(!currentUser||!currentProfile){
+  message.textContent=tr("firstProfile");
+  showProfileGate();
+  return;
+ }
+
+ if(!ideaText){
+  message.textContent=tr("ideaEmpty");
+  return;
+ }
+
+ if(!ideaType){
+  message.textContent=tr("ideaSelect");
+  return;
+ }
 
  button.disabled=true;
  message.textContent=language==="es"?"Enviando tu idea...":"Sending your idea...";
+
  try{
   const {error}=await db.from("link_feedback").insert({
    user_id:currentUser.id,
    idea_type:ideaType,
    message:ideaText
   });
+
   if(error)throw error;
+
   message.textContent=tr("ideaSuccess");
   e.target.reset();
+
  }catch(error){
   console.error("Error al enviar idea:",error);
   message.textContent=tr("ideaError")+" "+(error.message||"");
@@ -570,22 +1020,56 @@ document.getElementById("ideaForm").addEventListener("submit",async e=>{
 
 async function openRanking(){
  document.getElementById("rankingModal").style.display="flex";
- const list=document.getElementById("rankingList");list.textContent=tr("rankingLoading");
- const {data,error}=await db.from("profiles").select("display_name,submitted_count,created_at")
-  .order("submitted_count",{ascending:false}).order("created_at",{ascending:true}).limit(50);
- if(error){list.textContent=tr("rankingError");console.error(error);return}
+
+ const list=document.getElementById("rankingList");
+ list.textContent=tr("rankingLoading");
+
+ const {data,error}=await db.from("profiles")
+  .select("display_name,submitted_count,created_at")
+  .order("submitted_count",{ascending:false})
+  .order("created_at",{ascending:true})
+  .limit(50);
+
+ if(error){
+  list.textContent=tr("rankingError");
+  console.error(error);
+  return;
+ }
+
  list.innerHTML="";
- if(!data||!data.length){list.textContent=tr("noProfiles");return}
+
+ if(!data||!data.length){
+  list.textContent=tr("noProfiles");
+  return;
+ }
+
  data.forEach((person,index)=>{
-  const item=document.createElement("li"),name=document.createElement("span"),count=document.createElement("span");
-  name.className="rank-name";name.textContent=(index+1)+". "+person.display_name;
-  count.className="rank-number";count.textContent=(person.submitted_count||0)+" "+tr("links");
-  item.append(name,count);list.appendChild(item);
+  const item=document.createElement("li");
+  const name=document.createElement("span");
+  const count=document.createElement("span");
+
+  name.className="rank-name";
+  name.textContent=(index+1)+". "+person.display_name;
+
+  count.className="rank-number";
+  count.textContent=(person.submitted_count||0)+" "+tr("links");
+
+  item.append(name,count);
+  list.appendChild(item);
  });
 }
-function closeRanking(){document.getElementById("rankingModal").style.display="none"}
-document.getElementById("rankingModal").addEventListener("click",e=>{if(e.target.id==="rankingModal")closeRanking()});
-document.getElementById("profileEditor").addEventListener("click",e=>{if(e.target.id==="profileEditor")closeProfile()});
+
+function closeRanking(){
+ document.getElementById("rankingModal").style.display="none";
+}
+
+document.getElementById("rankingModal").addEventListener("click",e=>{
+ if(e.target.id==="rankingModal")closeRanking();
+});
+
+document.getElementById("profileEditor").addEventListener("click",e=>{
+ if(e.target.id==="profileEditor")closeProfile();
+});
 
 updateLanguage();
 startApp();
