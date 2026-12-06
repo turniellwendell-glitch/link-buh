@@ -23,6 +23,7 @@ input,select{width:100%;padding:14px;margin:9px 0;background:#170f27;border:1px 
 input:focus,select:focus{outline:none;border-color:#b66cff;box-shadow:0 0 15px #a855f740}
 button{padding:12px 17px;background:linear-gradient(135deg,#9333ea,#6d28d9);color:white;border:1px solid #d8b4fe33;border-radius:9px;font-weight:bold;cursor:pointer;transition:.2s}
 button:hover{transform:translateY(-2px);box-shadow:0 0 20px #a855f766}
+button:disabled{opacity:.6;cursor:wait;transform:none}
 #language,.secondary{background:#211331}
 .categories{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0}
 .categories button{background:#211331}
@@ -36,7 +37,7 @@ button:hover{transform:translateY(-2px);box-shadow:0 0 20px #a855f766}
 .card a{color:#d8b4fe;text-decoration:none}
 .panel{margin-top:35px}
 .small{font-size:13px;color:#aaa0bd}
-#message{margin-top:12px;color:#d8b4fe}
+#message{margin-top:12px;color:#d8b4fe;overflow-wrap:anywhere}
 footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f726}
 #profileGate,#rankingModal{display:none;position:fixed;inset:0;z-index:20;background:#05020deF;align-items:center;justify-content:center;padding:18px}
 .modal{width:100%;max-width:460px;background:#180f27;border:1px solid #a855f7;border-radius:16px;padding:25px;box-shadow:0 0 45px #7e22ce55}
@@ -86,7 +87,7 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
 
  <section class="panel">
   <h2 id="formHeading">＋ Enviar un enlace</h2>
-  <p class="small" id="reviewText">Los envíos serán revisados antes de publicarse.</p>
+  <p class="small" id="reviewText">Los envíos se revisan automáticamente y algunos pueden quedar pendientes.</p>
   <form id="form">
    <input id="title" placeholder="Nombre de la página" required maxlength="70">
    <input id="url" type="url" placeholder="https://ejemplo.com" required>
@@ -98,15 +99,14 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
     <option value="Otros">Otros</option>
    </select>
    <input id="description" placeholder="Descripción (opcional)" maxlength="160">
-   <button type="submit" id="submitButton">Enviar para revisión</button>
+   <button type="submit" id="submitButton">Enviar enlace</button>
   </form>
-  <div id="message"></div>
+  <div id="message" role="status" aria-live="polite"></div>
  </section>
 </main>
 
 <footer>LINK HUB · Directorio comunitario</footer>
 
-<!-- PERFIL OBLIGATORIO -->
 <div id="profileGate">
  <div class="modal">
   <h2>✦ Bienvenido a LINK HUB</h2>
@@ -117,7 +117,6 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
  </div>
 </div>
 
-<!-- RANKING -->
 <div id="rankingModal">
  <div class="modal">
   <h2>🏆 Top 50 · Enlaces enviados</h2>
@@ -128,7 +127,6 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
 </div>
 
 <script>
-// Mantén aquí tus datos actuales de Supabase
 const SUPABASE_URL = "https://hwmgqcvpnmoynrponokh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_IQX6TvpXx9f2-XsKGoTDuA_Ew5eh5xr";
 
@@ -148,11 +146,11 @@ const translations = {
   empty:"Todavía no hay enlaces publicados.",
   visit:"Visitar página ↗",
   formHeading:"＋ Enviar un enlace",
-  review:"Los envíos serán revisados antes de publicarse.",
+  review:"Los envíos se revisan automáticamente y algunos pueden quedar pendientes.",
   title:"Nombre de la página",
   description:"Descripción (opcional)",
-  submit:"Enviar para revisión",
-  success:"¡Enlace enviado! Espera la revisión.",
+  submit:"Enviar enlace",
+  success:"¡Enlace recibido!",
   sendError:"No se pudo enviar. Inténtalo de nuevo.",
   loadingError:"No se pudieron cargar los enlaces.",
   profile:"Tu perfil:",
@@ -169,11 +167,11 @@ const translations = {
   empty:"There are no published links yet.",
   visit:"Visit website ↗",
   formHeading:"＋ Submit a link",
-  review:"Submissions will be reviewed before publication.",
+  review:"Submissions are checked automatically; some may remain pending.",
   title:"Website name",
   description:"Description (optional)",
-  submit:"Submit for review",
-  success:"Link submitted! Wait for review.",
+  submit:"Submit link",
+  success:"Link received!",
   sendError:"Could not submit. Please try again.",
   loadingError:"Could not load the links.",
   profile:"Your profile:",
@@ -220,6 +218,18 @@ function showProfileGate(message=""){
  document.getElementById("profileStatus").textContent=message;
 }
 
+function showBannedPage(reason){
+ const safeReason=String(reason||"Incumplimiento de las reglas").replace(/[&<>"']/g,"");
+ document.body.innerHTML=`
+ <div style="min-height:100vh;background:#080510;color:white;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;font-family:Arial">
+  <div>
+   <h1 style="color:#c084fc">Acceso bloqueado</h1>
+   <p>Esta cuenta ha sido bloqueada por incumplir las reglas de LINK HUB.</p>
+   <p>Motivo: ${safeReason}</p>
+  </div>
+ </div>`;
+}
+
 async function startApp(){
  try{
   let {data:{session},error}=await db.auth.getSession();
@@ -235,11 +245,16 @@ async function startApp(){
 
   const {data:profile,error:profileError}=await db
    .from("profiles")
-   .select("id,display_name,submitted_count")
+   .select("id,display_name,submitted_count,banned,strike_count,ban_reason")
    .eq("id",currentUser.id)
    .maybeSingle();
 
   if(profileError) throw profileError;
+
+  if(profile?.banned){
+   showBannedPage(profile.ban_reason);
+   return;
+  }
 
   if(!profile){
    showProfileGate();
@@ -263,6 +278,7 @@ async function createProfile(){
   status.textContent="El nombre debe tener entre 3 y 20 caracteres.";
   return;
  }
+
  if(!/^[a-zA-Z0-9_áéíóúÁÉÍÓÚñÑ -]+$/.test(name)){
   status.textContent="Usa solo letras, números, espacios o guion bajo.";
   return;
@@ -276,14 +292,15 @@ async function createProfile(){
    id:currentUser.id,
    display_name:name,
    submitted_count:0
-  }]).select().single();
+  }]).select("id,display_name,submitted_count,banned,strike_count,ban_reason").single();
 
   if(error){
-   if(error.code==="23505"){
-    status.textContent="Ese nombre ya está ocupado. Prueba otro.";
-   }else{
-    status.textContent="No se pudo guardar: "+error.message;
-   }
+   status.textContent=error.code==="23505"?"Ese nombre ya está ocupado. Prueba otro.":"No se pudo guardar: "+error.message;
+   return;
+  }
+
+  if(data.banned){
+   showBannedPage(data.ban_reason);
    return;
   }
 
@@ -291,6 +308,7 @@ async function createProfile(){
   document.getElementById("profileGate").style.display="none";
   enterSite();
  }catch(error){
+  console.error(error);
   status.textContent="Ocurrió un error. Inténtalo otra vez.";
  }finally{
   button.disabled=false;
@@ -300,7 +318,7 @@ async function createProfile(){
 function enterSite(){
  document.getElementById("profileGate").style.display="none";
  document.getElementById("myName").textContent=currentProfile.display_name;
- document.getElementById("myCount").textContent=currentProfile.submitted_count;
+ document.getElementById("myCount").textContent=currentProfile.submitted_count||0;
  loadLinks();
 }
 
@@ -371,21 +389,26 @@ async function loadLinks(){
 
 async function refreshMyProfile(){
  const {data,error}=await db.from("profiles")
-  .select("id,display_name,submitted_count")
+  .select("id,display_name,submitted_count,banned,strike_count,ban_reason")
   .eq("id",currentUser.id)
   .single();
 
- if(!error && data){
+ if(!error&&data){
+  if(data.banned){
+   showBannedPage(data.ban_reason);
+   return;
+  }
   currentProfile=data;
-  document.getElementById("myCount").textContent=data.submitted_count;
+  document.getElementById("myCount").textContent=data.submitted_count||0;
  }
 }
 
 document.getElementById("form").addEventListener("submit",async e=>{
  e.preventDefault();
  const message=document.getElementById("message");
+ const submitButton=document.getElementById("submitButton");
 
- if(!currentUser || !currentProfile){
+ if(!currentUser||!currentProfile){
   message.textContent="Primero crea tu perfil.";
   showProfileGate();
   return;
@@ -404,28 +427,53 @@ document.getElementById("form").addEventListener("submit",async e=>{
   return;
  }
 
- const entry={
+ const payload={
   title:document.getElementById("title").value.trim(),
   url:url,
   category:document.getElementById("category").value,
-  description:document.getElementById("description").value.trim(),
-  status:"pending",
-  user_id:currentUser.id
+  description:document.getElementById("description").value.trim()
  };
 
- const {error}=await db.from("links").insert([entry]);
-
- if(error){
-  console.error(error);
-  message.textContent=tr("sendError")+" "+error.message;
+ if(!payload.title||!payload.category){
+  message.textContent="Completa el nombre y la categoría.";
   return;
  }
 
- message.textContent=tr("success");
- e.target.reset();
+ submitButton.disabled=true;
+ message.textContent="Enviando a revisión...";
 
- // El trigger de Supabase actualiza el contador
- await refreshMyProfile();
+ try{
+  const {data,error}=await db.functions.invoke("submit-link",{
+   body:payload
+  });
+
+  if(error){
+   console.error(error);
+   message.textContent="No se pudo enviar: "+(error.message||"Error de conexión con la función.");
+   return;
+  }
+
+  if(data?.banned){
+   message.textContent="Esta cuenta está bloqueada.";
+   showBannedPage(data.reason||data.ban_reason);
+   return;
+  }
+
+  if(data?.review||data?.status==="pending"){
+   message.textContent="Enlace recibido. Quedó pendiente de revisión.";
+  }else{
+   message.textContent=data?.message||"¡Enlace recibido correctamente!";
+  }
+
+  e.target.reset();
+  await refreshMyProfile();
+
+ }catch(error){
+  console.error(error);
+  message.textContent="Ocurrió un error al enviar. Revisa la función e inténtalo otra vez.";
+ }finally{
+  submitButton.disabled=false;
+ }
 });
 
 async function openRanking(){
@@ -434,7 +482,7 @@ async function openRanking(){
  list.innerHTML="<li>Cargando ranking...</li>";
 
  const {data,error}=await db.from("profiles")
-  .select("display_name,submitted_count")
+  .select("display_name,submitted_count,created_at")
   .order("submitted_count",{ascending:false})
   .order("created_at",{ascending:true})
   .limit(50);
@@ -446,20 +494,22 @@ async function openRanking(){
  }
 
  list.innerHTML="";
- if(!data || !data.length){
+
+ if(!data||!data.length){
   list.innerHTML="<li>Todavía no hay perfiles.</li>";
   return;
  }
 
  data.forEach((person,index)=>{
   const item=document.createElement("li");
+
   const name=document.createElement("span");
   name.className="rank-name";
   name.textContent=(index+1)+". "+person.display_name;
 
   const count=document.createElement("span");
   count.className="rank-number";
-  count.textContent=person.submitted_count+" enlaces";
+  count.textContent=(person.submitted_count||0)+" enlaces";
 
   item.append(name,count);
   list.appendChild(item);
@@ -471,7 +521,7 @@ function closeRanking(){
 }
 
 document.getElementById("rankingModal").addEventListener("click",e=>{
- if(e.target.id==="rankingModal") closeRanking();
+ if(e.target.id==="rankingModal")closeRanking();
 });
 
 updateLanguage();
