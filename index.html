@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LINK HUB</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -45,7 +46,11 @@ button:disabled{opacity:.6;cursor:wait;transform:none}
 .status-unknown{color:#cbd5e1;background:#33415544;border-color:#94a3b866}
 #message,#ideaMessage{margin-top:12px;color:#d8b4fe;overflow-wrap:anywhere}
 footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f726}
-#profileGate,#rankingModal,.modal-overlay{display:none;position:fixed;inset:0;z-index:20;background:#05020deF;align-items:center;justify-content:center;padding:18px}
+
+#profileGate,#rankingModal,.modal-overlay{
+ display:none;position:fixed;inset:0;z-index:20;
+ background:#05020deF;align-items:center;justify-content:center;padding:18px
+}
 .modal{width:100%;max-width:460px;max-height:90vh;overflow:auto;background:#180f27;border:1px solid #a855f7;border-radius:16px;padding:25px;box-shadow:0 0 45px #7e22ce55}
 .modal h2{margin-top:0;color:#d8b4fe}
 .modal .hint{color:#b9adc9;font-size:14px;line-height:1.5}
@@ -70,11 +75,61 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
 .comment-form textarea{min-height:75px}
 .comment-item{padding:12px;margin:10px 0;background:#211331;border:1px solid #493166;border-radius:9px;overflow-wrap:anywhere}
 .comment-item p{white-space:pre-wrap}
-@media(max-width:600px){main{margin:25px auto;padding:16px}h1{font-size:32px}header{padding:16px 5%}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* PANTALLA DE CARGA */
+#loadingScreen{
+ position:fixed;inset:0;z-index:1000;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;gap:22px;background:#080510;
+ transition:opacity .6s ease,visibility .6s ease;
+}
+#loadingScreen.hide{opacity:0;visibility:hidden;pointer-events:none}
+.loaderLogo{
+ color:#c084fc;font-size:36px;font-weight:bold;letter-spacing:3px;
+ text-shadow:0 0 25px #a855f7;
+ animation:logoPulse 1.4s ease-in-out infinite;
+}
+.loaderTrack{width:210px;height:6px;overflow:hidden;background:#211331;border-radius:20px}
+.loaderBar{
+ width:45%;height:100%;border-radius:20px;
+ background:linear-gradient(90deg,#9333ea,#e9d5ff);
+ animation:loadingMove 1.2s ease-in-out infinite;
+}
+.loaderText{color:#c4b5d8;font-size:13px;letter-spacing:2px}
+@keyframes loadingMove{
+ 0%{transform:translateX(-110%)}
+ 100%{transform:translateX(250%)}
+}
+@keyframes logoPulse{
+ 50%{opacity:.55;transform:scale(1.05)}
+}
+
+/* ANIMACIÓN ENTRE PANTALLAS */
+.gate-content{animation:gateAppear .45s ease}
+@keyframes gateAppear{
+ from{opacity:0;transform:translateY(15px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+@media(max-width:600px){
+ main{margin:25px auto;padding:16px}
+ h1{font-size:32px}
+ header{padding:16px 5%}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+}
 </style>
 </head>
+
 <body>
+
+<!-- PRIMERA PANTALLA: CARGA -->
+<div id="loadingScreen">
+ <div class="loaderLogo">✦ LINK HUB</div>
+ <div class="loaderTrack"><div class="loaderBar"></div></div>
+ <div class="loaderText" id="loadingText">LOADING...</div>
+</div>
 
 <header>
  <div class="logo">✦ LINK HUB<span class="owner">OWNER: UNKNOWN</span></div>
@@ -170,21 +225,27 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
 
 <footer id="footerText">LINK HUB · Directorio comunitario</footer>
 
+<!-- SEGUNDA Y TERCERA PANTALLA -->
 <div id="profileGate">
  <div class="modal">
-  <div id="languageStep">
+
+  <!-- SEGUNDA: ELEGIR IDIOMA -->
+  <div id="languageStep" class="gate-content">
    <h2 id="welcomeLanguage">✦ Bienvenido a LINK HUB</h2>
    <p class="hint" id="chooseLanguage">Elige tu idioma para continuar.</p>
    <button onclick="chooseLanguage('en')" style="width:100%;margin-bottom:10px">🇺🇸 English</button>
    <button onclick="chooseLanguage('es')" style="width:100%">🇪🇸 Español</button>
   </div>
-  <div id="nameStep" style="display:none">
+
+  <!-- TERCERA: ELEGIR NOMBRE -->
+  <div id="nameStep" class="gate-content" style="display:none">
    <h2 id="profileWelcome">✦ Bienvenido a LINK HUB</h2>
    <p class="hint" id="profileHint">Crea tu nombre de perfil. No uses información personal.</p>
    <input id="newProfileName" maxlength="20" placeholder="Elige tu nombre de perfil">
    <button id="createProfileButton" onclick="createProfile()" style="width:100%">Crear mi perfil y entrar</button>
    <p id="profileStatus"></p>
   </div>
+
  </div>
 </div>
 
@@ -390,8 +451,10 @@ function toggleLanguage(){
  updateLanguage();
 }
 
+/* INICIO: IDIOMA Y NOMBRE */
 function showProfileGate(){
- document.getElementById("profileGate").style.display="flex";
+ const gate=document.getElementById("profileGate");
+ gate.style.display="flex";
  document.getElementById("languageStep").style.display="block";
  document.getElementById("nameStep").style.display="none";
  document.getElementById("profileStatus").textContent="";
@@ -401,10 +464,23 @@ function chooseLanguage(value){
  language=value;
  localStorage.setItem("linkhub-language",language);
  updateLanguage();
+
  document.getElementById("languageStep").style.display="none";
  document.getElementById("nameStep").style.display="block";
  document.getElementById("profileStatus").textContent="";
- document.getElementById("newProfileName").focus();
+
+ const nameInput=document.getElementById("newProfileName");
+ const button=document.getElementById("createProfileButton");
+
+ if(currentProfile){
+  nameInput.value=currentProfile.display_name||"";
+  button.textContent=language==="es"?"Continuar a LINK HUB":"Continue to LINK HUB";
+ }else{
+  nameInput.value="";
+  button.textContent=tr("createProfile");
+ }
+
+ nameInput.focus();
 }
 
 function showBannedPage(reason){
@@ -420,15 +496,18 @@ function showBannedPage(reason){
  document.body.replaceChildren(wrapper);
 }
 
+/* CONEXIÓN Y PERFIL */
 async function startApp(){
  try{
   let {data:{session},error}=await db.auth.getSession();
   if(error)throw error;
+
   if(!session){
    const result=await db.auth.signInAnonymously();
    if(result.error)throw result.error;
    session=result.data.session;
   }
+
   currentUser=session.user;
 
   const {data:profile,error:profileError}=await db.from("profiles")
@@ -437,39 +516,78 @@ async function startApp(){
 
   if(profileError)throw profileError;
   if(profile?.banned){showBannedPage(profile.ban_reason);return}
-  if(!profile){showProfileGate();return}
-  currentProfile=profile;
-  enterSite();
+
+  currentProfile=profile||null;
+  showProfileGate();
+
  }catch(error){
   console.error(error);
   showProfileGate();
-  document.getElementById("languageStep").style.display="none";
-  document.getElementById("nameStep").style.display="block";
   document.getElementById("profileStatus").textContent=tr("connectionError");
+  document.getElementById("languageStep").style.display="block";
+  document.getElementById("nameStep").style.display="none";
  }
 }
 
 async function createProfile(){
- const button=document.getElementById("createProfileButton");
  const status=document.getElementById("profileStatus");
+ const button=document.getElementById("createProfileButton");
+
+ if(!currentUser){
+  status.textContent=tr("connectionError");
+  return;
+ }
+
+ if(currentProfile){
+  document.getElementById("profileGate").style.display="none";
+  enterSite();
+  return;
+ }
+
  const name=document.getElementById("newProfileName").value.trim();
- if(name.length<3||name.length>20){status.textContent=tr("nameLength");return}
- if(!/^[a-zA-Z0-9_áéíóúÁÉÍÓÚñÑ -]+$/.test(name)){status.textContent=tr("nameCharacters");return}
+
+ if(name.length<3||name.length>20){
+  status.textContent=tr("nameLength");
+  return;
+ }
+
+ if(!/^[a-zA-Z0-9_áéíóúÁÉÍÓÚñÑ -]+$/.test(name)){
+  status.textContent=tr("nameCharacters");
+  return;
+ }
+
  button.disabled=true;
  status.textContent=tr("saving");
+
  try{
   const {data,error}=await db.from("profiles")
    .insert([{id:currentUser.id,display_name:name,submitted_count:0}])
-   .select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio").single();
-  if(error){status.textContent=error.code==="23505"?tr("duplicateName"):tr("saveError");return}
-  if(data.banned){showBannedPage(data.ban_reason);return}
+   .select("id,display_name,submitted_count,banned,strike_count,ban_reason,avatar_url,bio")
+   .single();
+
+  if(error){
+   status.textContent=error.code==="23505"?tr("duplicateName"):tr("saveError");
+   return;
+  }
+
+  if(data.banned){
+   showBannedPage(data.ban_reason);
+   return;
+  }
+
   currentProfile=data;
   document.getElementById("profileGate").style.display="none";
   enterSite();
- }catch(error){console.error(error);status.textContent=tr("saveError")}
- finally{button.disabled=false}
+
+ }catch(error){
+  console.error(error);
+  status.textContent=tr("saveError");
+ }finally{
+  button.disabled=false;
+ }
 }
 
+/* ADMINISTRADOR */
 async function checkAdmin(){
  const panel=document.getElementById("adminPanel");
  try{
@@ -519,6 +637,7 @@ async function loadAdminIdeas(){
  });
 }
 
+/* ENTRAR A LA WEB */
 function enterSite(){
  document.getElementById("profileGate").style.display="none";
  updateProfileDisplay();
@@ -567,6 +686,7 @@ function filter(category,button){
  button.classList.add("active");render();
 }
 
+/* ME GUSTA */
 async function loadLikeData(){
  if(!currentUser)return;
  const ids=allLinks.map(x=>x.id);
@@ -599,6 +719,7 @@ async function toggleLike(linkId,button){
  }catch(error){console.error(error);alert(language==="es"?"No se pudo guardar tu voto.":"Could not save your vote.");button.disabled=false}
 }
 
+/* HISTORIAL */
 async function recordVisit(linkId){
  if(!currentUser)return;
  try{
@@ -684,6 +805,7 @@ async function toggleComments(linkId,container,button){
  await loadComments(linkId,container);
 }
 
+/* MOSTRAR ENLACES */
 function render(){
  const term=document.getElementById("search").value.toLowerCase();
  const results=allLinks.filter(x=>
@@ -830,9 +952,23 @@ function closeRanking(){document.getElementById("rankingModal").style.display="n
 document.getElementById("rankingModal").addEventListener("click",e=>{if(e.target.id==="rankingModal")closeRanking()});
 document.getElementById("profileEditor").addEventListener("click",e=>{if(e.target.id==="profileEditor")closeProfile()});
 
+/* ARRANQUE */
 updateLanguage();
-startApp();
+
+async function launchLinkHub(){
+ const loading=document.getElementById("loadingScreen");
+ const start=Date.now();
+
+ await startApp();
+
+ // La animación dura al menos 1.8 segundos.
+ const remaining=Math.max(0,1800-(Date.now()-start));
+ await new Promise(resolve=>setTimeout(resolve,remaining));
+
+ loading.classList.add("hide");
+}
+
+launchLinkHub();
 </script>
 </body>
 </html>
-```
