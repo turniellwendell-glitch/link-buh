@@ -1,10 +1,13 @@
 <!DOCTYPE html>
+
+
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LINK HUB</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 
 <style>
 *{box-sizing:border-box}
@@ -118,15 +121,20 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
  *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
+
+
 </head>
 
+
 <body>
+
 
 <div id="loadingScreen">
  <div class="loaderLogo">✦ LINK HUB</div>
  <div class="loaderTrack"><div class="loaderBar"></div></div>
  <div class="loaderText" id="loadingText">LOADING...</div>
 </div>
+
 
 <header>
  <div class="logo">✦ LINK HUB<span class="owner">OWNER: UNKNOWN</span></div>
@@ -137,9 +145,11 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
  </div>
 </header>
 
+
 <main>
  <h1 id="heading">Encuentra tus enlaces.</h1>
  <p class="sub" id="subtitle">Descubre páginas y recursos de la comunidad.</p>
+
 
  <section class="panel" style="margin:20px 0">
   <div class="profile-row">
@@ -156,7 +166,9 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
   </div>
  </section>
 
+
  <input id="search" placeholder="🔎 Buscar enlaces..." oninput="render()">
+
 
  <div class="categories">
   <button class="active" data-category="Todos" onclick="filter('Todos',this)">Todos</button>
@@ -166,14 +178,17 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
   <button data-category="Otros" onclick="filter('Otros',this)">Otros</button>
  </div>
 
+
  <h2 id="available">Enlaces disponibles</h2>
  <div id="links" class="grid"><p class="sub">Conectando...</p></div>
+
 
  <section class="panel" id="historyPanel" style="display:none">
   <h2 id="historyTitle">🕘 Mi historial</h2>
   <div id="historyList"></div>
   <button class="secondary" onclick="closeHistory()" id="closeHistoryButton">Cerrar</button>
  </section>
+
 
  <section class="panel">
   <h2 id="formHeading">＋ Enviar un enlace</h2>
@@ -194,6 +209,7 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
   <div id="message" role="status" aria-live="polite"></div>
  </section>
 
+
  <section class="panel">
   <h2 id="ideaHeading">💡 Tengo una idea</h2>
   <p class="small" id="ideaDescription">¿Qué te gustaría mejorar o agregar a LINK HUB? ¡Cuéntanos!</p>
@@ -212,6 +228,7 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
   <div id="ideaMessage" role="status" aria-live="polite"></div>
  </section>
 
+
  <section class="panel" id="adminPanel" style="display:none">
   <h2 id="adminTitle">🛡️ Panel de administrador</h2>
   <p class="small" id="adminDescription">Revisa las ideas enviadas por los usuarios y actualiza su estado.</p>
@@ -220,7 +237,9 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
  </section>
 </main>
 
+
 <footer id="footerText">LINK HUB · Directorio comunitario</footer>
+
 
 <div id="profileGate">
  <div class="modal">
@@ -231,6 +250,7 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
    <button onclick="chooseLanguage('es')" style="width:100%">🇪🇸 Español</button>
   </div>
 
+
   <div id="nameStep" class="gate-content" style="display:none">
    <h2 id="profileWelcome">✦ Bienvenido a LINK HUB</h2>
    <p class="hint" id="profileHint">Crea tu nombre de perfil. No uses información personal.</p>
@@ -240,6 +260,7 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
   </div>
  </div>
 </div>
+
 
 <div id="profileEditor" class="modal-overlay">
  <div class="modal">
@@ -256,6 +277,7 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
  </div>
 </div>
 
+
 <div id="rankingModal">
  <div class="modal">
   <h2 id="rankingTitle">🏆 Top 50 · Enlaces enviados</h2>
@@ -264,6 +286,7 @@ footer{text-align:center;padding:35px;color:#9587a7;border-top:1px solid #a855f7
   <button class="secondary" id="closeRankingButton" onclick="closeRanking()" style="width:100%;margin-top:12px">Cerrar</button>
  </div>
 </div>
+
 
 <script>
 const SUPABASE_URL="https://hwmgqcvpnmoynrponokh.supabase.co";
@@ -974,5 +997,8 @@ async function launchLinkHub(){
 
 launchLinkHub();
 </script>
+
+
 </body>
 </html>
+```
